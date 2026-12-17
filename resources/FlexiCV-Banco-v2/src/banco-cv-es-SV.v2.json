@@ -1,0 +1,567 @@
+{
+  "version": 2,
+  "revision": 1,
+  "idioma": "es-SV",
+  "titulo": "¿Dónde pusiste en práctica lo que sabés hacer?",
+  "ayuda": "Elegí una o varias actividades que hiciste. Podés agregar otras, aunque nunca hayas tenido un contrato.",
+  "uso": {
+    "contenido": "Los ejemplos son ficticios. Mostralos como pistas y dejá los campos vacíos. El puesto y la sección son sugerencias editables.",
+    "redaccion": "Por cada actividad, uní el inicio y el detalle opcional con un espacio. Cerrá la oración y agregá el resultado opcional como otra oración. Mostrá cada borrador para editarlo y pedí confirmación antes de incorporarlo al CV.",
+    "temas": "Los temas sirven para ordenar sugerencias. No acreditan habilidades ni se añaden al CV.",
+    "privacidad": "Separá el catálogo público de las respuestas privadas. Guardá las respuestas solo en IndexedDB local o en memoria durante una sesión temporal."
+  },
+  "perfiles": [
+    {
+      "id": "tienda",
+      "nombre": "Apoyo en una tienda familiar",
+      "puestoSugerido": "Apoyo en tienda familiar",
+      "seccionSugerida": "Experiencia",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿En qué ayudabas en la tienda?",
+          "opciones": [
+            {
+              "id": "tienda_1",
+              "texto": "Atendía consultas sobre productos",
+              "inicio": "Atendí consultas sobre productos",
+              "temas": [
+                "atención al cliente",
+                "ventas"
+              ],
+              "placeholderDetalle": "Ej.: por WhatsApp y revisé las existencias antes de confirmar pedidos",
+              "placeholderResultado": "Ej.: Los clientes pudieron elegir alternativas cuando faltaba un producto."
+            },
+            {
+              "id": "tienda_2",
+              "texto": "Contaba lo que quedaba",
+              "inicio": "Conté las existencias de productos",
+              "temas": [
+                "inventario",
+                "bodega"
+              ],
+              "placeholderDetalle": "Ej.: cada sábado antes de hacer pedidos a proveedores",
+              "placeholderResultado": "Ej.: Identifiqué los artículos que necesitaban reposición."
+            },
+            {
+              "id": "tienda_3",
+              "texto": "Anotaba las ventas",
+              "inicio": "Registré las ventas del día",
+              "temas": [
+                "registro de ventas",
+                "administración"
+              ],
+              "placeholderDetalle": "Ej.: en un cuaderno, separadas por forma de pago",
+              "placeholderResultado": "Ej.: El encargado pudo revisar los ingresos al final de la jornada."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "tienda_1",
+        "detalle": "por WhatsApp y revisé las existencias antes de confirmar pedidos",
+        "resultado": "Los clientes pudieron elegir alternativas cuando faltaba un producto",
+        "texto": "Atendí consultas sobre productos por WhatsApp y revisé las existencias antes de confirmar pedidos. Los clientes pudieron elegir alternativas cuando faltaba un producto."
+      }
+    },
+    {
+      "id": "ventas",
+      "nombre": "Ventas por cuenta propia",
+      "puestoSugerido": "Ventas por cuenta propia",
+      "seccionSugerida": "Experiencia",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿Qué tareas hacías al vender por tu cuenta?",
+          "opciones": [
+            {
+              "id": "ventas_1",
+              "texto": "Coordinaba entregas",
+              "inicio": "Coordiné las entregas de pedidos",
+              "temas": [
+                "logística",
+                "servicio al cliente"
+              ],
+              "placeholderDetalle": "Ej.: por zona y confirmé los horarios con cada cliente",
+              "placeholderResultado": "Ej.: Completé las entregas en los horarios acordados."
+            },
+            {
+              "id": "ventas_2",
+              "texto": "Publicaba productos",
+              "inicio": "Preparé publicaciones de productos",
+              "temas": [
+                "redes sociales",
+                "ventas"
+              ],
+              "placeholderDetalle": "Ej.: con fotos y precios para las redes sociales del negocio",
+              "placeholderResultado": "Ej.: Los clientes pudieron consultar los precios antes de hacer el pedido."
+            },
+            {
+              "id": "ventas_3",
+              "texto": "Anotaba ingresos y gastos",
+              "inicio": "Registré los ingresos y gastos de las ventas",
+              "temas": [
+                "registro de gastos",
+                "administración"
+              ],
+              "placeholderDetalle": "Ej.: en una hoja de cálculo por semana",
+              "placeholderResultado": "Ej.: Pude identificar los gastos de envío de cada pedido."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "ventas_1",
+        "detalle": "por zona y confirmé los horarios con cada cliente",
+        "resultado": "Completé las entregas en los horarios acordados",
+        "texto": "Coordiné las entregas de pedidos por zona y confirmé los horarios con cada cliente. Completé las entregas en los horarios acordados."
+      }
+    },
+    {
+      "id": "comida",
+      "nombre": "Cafetería, comedor o ventas de comida",
+      "puestoSugerido": "Apoyo en servicio de alimentos",
+      "seccionSugerida": "Experiencia",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿De qué te encargabas durante el servicio?",
+          "opciones": [
+            {
+              "id": "comida_1",
+              "texto": "Tomaba pedidos",
+              "inicio": "Tomé pedidos de clientes",
+              "temas": [
+                "atención al cliente",
+                "recepción de pedidos"
+              ],
+              "placeholderDetalle": "Ej.: y verifiqué los cambios con cocina antes de servir",
+              "placeholderResultado": "Ej.: Corregí un pedido antes de entregarlo."
+            },
+            {
+              "id": "comida_2",
+              "texto": "Preparaba ingredientes",
+              "inicio": "Preparé ingredientes",
+              "temas": [
+                "cocina",
+                "preparación de alimentos"
+              ],
+              "placeholderDetalle": "Ej.: según las porciones previstas para el almuerzo",
+              "placeholderResultado": "Ej.: Dejé las porciones listas antes de iniciar el servicio."
+            },
+            {
+              "id": "comida_3",
+              "texto": "Cobraba",
+              "inicio": "Procesé los pagos de los clientes",
+              "temas": [
+                "caja",
+                "cobros"
+              ],
+              "placeholderDetalle": "Ej.: en efectivo durante el turno de la tarde",
+              "placeholderResultado": "Ej.: Entregué el efectivo al cierre sin diferencias con el registro de ventas."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "comida_1",
+        "detalle": "y verifiqué los cambios con cocina antes de servir",
+        "resultado": "Corregí un pedido antes de entregarlo",
+        "texto": "Tomé pedidos de clientes y verifiqué los cambios con cocina antes de servir. Corregí un pedido antes de entregarlo."
+      }
+    },
+    {
+      "id": "estudios",
+      "nombre": "Proyecto de bachillerato o universidad",
+      "puestoSugerido": "Proyecto académico",
+      "seccionSugerida": "Proyectos",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿Cuál fue tu aporte al proyecto?",
+          "opciones": [
+            {
+              "id": "estudios_1",
+              "texto": "Ordené información",
+              "inicio": "Organicé los datos del proyecto",
+              "temas": [
+                "organización de datos",
+                "administración"
+              ],
+              "placeholderDetalle": "Ej.: en una hoja de cálculo y agrupé las respuestas por tema",
+              "placeholderResultado": "Ej.: El equipo usó el resumen para preparar la exposición final."
+            },
+            {
+              "id": "estudios_2",
+              "texto": "Presenté los resultados del proyecto",
+              "inicio": "Presenté los resultados del proyecto",
+              "temas": [
+                "comunicación oral",
+                "presentaciones"
+              ],
+              "placeholderDetalle": "Ej.: en una feria de ciencias del instituto",
+              "placeholderResultado": "Ej.: Respondí las preguntas del jurado sobre el método utilizado."
+            },
+            {
+              "id": "estudios_3",
+              "texto": "Coordiné al equipo",
+              "inicio": "Coordiné las tareas del equipo",
+              "temas": [
+                "coordinación",
+                "planificación"
+              ],
+              "placeholderDetalle": "Ej.: con un calendario compartido",
+              "placeholderResultado": "Ej.: El grupo entregó el informe en la fecha acordada."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "estudios_1",
+        "detalle": "en una hoja de cálculo y agrupé las respuestas por tema",
+        "resultado": "El equipo usó el resumen para preparar la exposición final",
+        "texto": "Organicé los datos del proyecto en una hoja de cálculo y agrupé las respuestas por tema. El equipo usó el resumen para preparar la exposición final."
+      }
+    },
+    {
+      "id": "social",
+      "nombre": "Horas sociales o voluntariado",
+      "puestoSugerido": "Voluntariado comunitario",
+      "seccionSugerida": "Voluntariado",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿En qué colaboraste?",
+          "opciones": [
+            {
+              "id": "social_1",
+              "texto": "Registré la asistencia",
+              "inicio": "Registré la asistencia de participantes",
+              "temas": [
+                "registro de datos",
+                "recepción"
+              ],
+              "placeholderDetalle": "Ej.: en los talleres de lectura de una biblioteca comunitaria",
+              "placeholderResultado": "Ej.: Entregué a la coordinación un registro por taller."
+            },
+            {
+              "id": "social_2",
+              "texto": "Entregué materiales",
+              "inicio": "Distribuí materiales entre los participantes",
+              "temas": [
+                "logística",
+                "entrega de materiales"
+              ],
+              "placeholderDetalle": "Ej.: de una jornada de limpieza del parque",
+              "placeholderResultado": "Ej.: Cada grupo recibió sus materiales al iniciar la jornada."
+            },
+            {
+              "id": "social_3",
+              "texto": "Di tutorías de refuerzo",
+              "inicio": "Impartí tutorías de refuerzo",
+              "temas": [
+                "enseñanza",
+                "comunicación"
+              ],
+              "placeholderDetalle": "Ej.: de matemáticas a estudiantes de séptimo grado",
+              "placeholderResultado": "Ej.: El grupo completó la guía de ejercicios de fracciones."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "social_1",
+        "detalle": "en los talleres de lectura de una biblioteca comunitaria",
+        "resultado": "Entregué a la coordinación un registro por taller",
+        "texto": "Registré la asistencia de participantes en los talleres de lectura de una biblioteca comunitaria. Entregué a la coordinación un registro por taller."
+      }
+    },
+    {
+      "id": "soporte",
+      "nombre": "Soporte técnico a familiares o compañeros",
+      "puestoSugerido": "Soporte técnico informal",
+      "seccionSugerida": "Proyectos",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿Qué tipo de ayuda brindaste?",
+          "opciones": [
+            {
+              "id": "soporte_1",
+              "texto": "Revisaba problemas de conexión a internet",
+              "inicio": "Revisé problemas de conexión a internet",
+              "temas": [
+                "soporte técnico",
+                "redes"
+              ],
+              "placeholderDetalle": "Ej.: en las computadoras de un grupo de estudio",
+              "placeholderResultado": "Ej.: El grupo recuperó el acceso al aula virtual."
+            },
+            {
+              "id": "soporte_2",
+              "texto": "Instalaba programas",
+              "inicio": "Instalé programas",
+              "temas": [
+                "instalación de software",
+                "soporte técnico"
+              ],
+              "placeholderDetalle": "Ej.: de ofimática en computadoras de familiares",
+              "placeholderResultado": "Ej.: Los usuarios pudieron abrir y editar sus documentos."
+            },
+            {
+              "id": "soporte_3",
+              "texto": "Enseñé a usar aplicaciones",
+              "inicio": "Expliqué el uso de aplicaciones",
+              "temas": [
+                "capacitación",
+                "asistencia a usuarios"
+              ],
+              "placeholderDetalle": "Ej.: de videollamadas a familiares mediante demostraciones",
+              "placeholderResultado": "Ej.: Los participantes aprendieron a iniciar una llamada por su cuenta."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "soporte_1",
+        "detalle": "en las computadoras de un grupo de estudio",
+        "resultado": "El grupo recuperó el acceso al aula virtual",
+        "texto": "Revisé problemas de conexión a internet en las computadoras de un grupo de estudio. El grupo recuperó el acceso al aula virtual."
+      }
+    },
+    {
+      "id": "practicas",
+      "nombre": "Prácticas administrativas",
+      "puestoSugerido": "Practicante de administración",
+      "seccionSugerida": "Experiencia",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿Qué tareas realizabas durante las prácticas?",
+          "opciones": [
+            {
+              "id": "practicas_1",
+              "texto": "Archivaba documentos",
+              "inicio": "Clasifiqué documentos",
+              "temas": [
+                "archivo",
+                "gestión documental"
+              ],
+              "placeholderDetalle": "Ej.: por fecha y proveedor en el área de compras",
+              "placeholderResultado": "Ej.: El equipo pudo consultar las facturas por mes y proveedor."
+            },
+            {
+              "id": "practicas_2",
+              "texto": "Ingresaba datos de formularios",
+              "inicio": "Ingresé datos de formularios",
+              "temas": [
+                "digitación",
+                "registro de datos"
+              ],
+              "placeholderDetalle": "Ej.: en una hoja de cálculo y revisé los campos obligatorios",
+              "placeholderResultado": "Ej.: Detecté registros incompletos antes de entregar el informe."
+            },
+            {
+              "id": "practicas_3",
+              "texto": "Atendía llamadas",
+              "inicio": "Atendí llamadas",
+              "temas": [
+                "atención telefónica",
+                "recepción"
+              ],
+              "placeholderDetalle": "Ej.: en la recepción de una oficina y anoté los mensajes",
+              "placeholderResultado": "Ej.: El personal recibió un listado de llamadas pendientes."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "practicas_1",
+        "detalle": "por fecha y proveedor en el área de compras",
+        "resultado": "El equipo pudo consultar las facturas por mes y proveedor",
+        "texto": "Clasifiqué documentos por fecha y proveedor en el área de compras. El equipo pudo consultar las facturas por mes y proveedor."
+      }
+    },
+    {
+      "id": "desarrollo",
+      "nombre": "Proyecto personal de programación",
+      "puestoSugerido": "Proyecto de desarrollo de software",
+      "seccionSugerida": "Proyectos",
+      "preguntas": [
+        {
+          "id": "accion",
+          "tipo": "seleccion_multiple",
+          "texto": "¿Qué construiste o verificaste por tu cuenta?",
+          "opciones": [
+            {
+              "id": "desarrollo_1",
+              "texto": "Hice una página web",
+              "inicio": "Desarrollé una página web",
+              "temas": [
+                "desarrollo web",
+                "frontend"
+              ],
+              "placeholderDetalle": "Ej.: para consultar un catálogo de productos con filtros por categoría usando TypeScript",
+              "placeholderResultado": "Ej.: Publiqué una demostración que permite buscar productos desde el celular."
+            },
+            {
+              "id": "desarrollo_2",
+              "texto": "Creé una aplicación",
+              "inicio": "Creé una aplicación",
+              "temas": [
+                "desarrollo de software",
+                "programación"
+              ],
+              "placeholderDetalle": "Ej.: para registrar gastos personales en Android",
+              "placeholderResultado": "Ej.: La aplicación permitió consultar el total de gastos por mes."
+            },
+            {
+              "id": "desarrollo_3",
+              "texto": "Probé funciones",
+              "inicio": "Realicé pruebas funcionales",
+              "temas": [
+                "pruebas de software",
+                "control de calidad"
+              ],
+              "placeholderDetalle": "Ej.: del formulario de inscripción de un proyecto académico",
+              "placeholderResultado": "Ej.: Documenté los errores y compartí los pasos para reproducirlos."
+            }
+          ],
+          "permitirOtra": true,
+          "ayudaOtra": "Escribí una frase que empiece con lo que hiciste, por ejemplo «Organicé los pedidos».",
+          "opcional": false
+        },
+        {
+          "id": "detalle",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Cómo, dónde o con qué herramienta lo hiciste? Completá la frase."
+        },
+        {
+          "id": "resultado",
+          "tipo": "texto_opcional",
+          "ambito": "por_actividad",
+          "texto": "¿Qué resultado pudiste comprobar? Si no lo sabés, dejalo en blanco."
+        }
+      ],
+      "ejemplo": {
+        "accion": "desarrollo_1",
+        "detalle": "para consultar un catálogo de productos con filtros por categoría usando TypeScript",
+        "resultado": "Publiqué una demostración que permite buscar productos desde el celular",
+        "texto": "Desarrollé una página web para consultar un catálogo de productos con filtros por categoría usando TypeScript. Publiqué una demostración que permite buscar productos desde el celular."
+      }
+    }
+  ]
+}

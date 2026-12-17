@@ -1,0 +1,10 @@
+{
+  "name":"flexicv-banco",
+  "version":"0.1.0",
+  "private":true,
+  "type":"module",
+  "scripts":{"check":"tsc --noEmit","test":"npm run check && node --test test/*.test.mjs"},
+  "engines":{"node":">=22.18.0"},
+  "dependencies":{"zod":"4.6.7"},
+  "devDependencies":{"typescript":"5.9.3"}
+}
