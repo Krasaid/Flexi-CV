@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import EditorApp from '@/features/editor/EditorApp';
+---
+
+<BaseLayout
+  title="Editor | Flexi CV"
+  description="Editá tu currículum en Flexi CV."
+>
+  <EditorApp client:load />
+</BaseLayout>

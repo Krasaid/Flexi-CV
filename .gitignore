@@ -35,3 +35,17 @@ test-results/
 
 # misc
 *.local
+
+# test artifacts / visual audit
+test-results/
+playwright-report/
+FlexiCV-Visual-Review.tar.gz
+FlexiCV-Visual-Review.zip
+
+# playwright browsers / evidence archives
+.playwright-browsers/
+FlexiCV-Visual-Review-V2.tar.gz
+FlexiCV-Visual-Review-V3.tar.gz
+FlexiCV-Assistant-Review-V1.tar.gz
+FlexiCV-Visual-Review/
+FlexiCV-Visual-Review-V3/

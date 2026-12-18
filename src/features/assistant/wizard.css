@@ -1,0 +1,302 @@
+.as-dialog {
+  color: var(--text-primary);
+  background: #fcfcfa;
+  border: 1px solid #e9e7e1;
+  border-radius: 20px;
+  padding: 0;
+  margin: auto;
+  width: min(740px, 94vw);
+  height: min(810px, calc(var(--as-height, 100dvh) - 3rem));
+  max-height: none;
+  max-width: none;
+  box-shadow: 0 20px 64px #17171426;
+  line-height: 1.5;
+  font-size: 0.94rem;
+  overflow-wrap: anywhere;
+  --pad: clamp(1rem, 4vw, 2rem);
+}
+.as-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.as-dialog::backdrop {
+  background: #17171461;
+  backdrop-filter: blur(2px);
+}
+.as-dialog header,
+.as-dialog footer {
+  background: white;
+  flex: none;
+  padding: 0.65rem var(--pad);
+  border-bottom: 1px solid var(--border);
+}
+.as-dialog header strong,
+.as-progress,
+.as-row,
+.as-actions,
+.as-dialog footer,
+.as-dialog .as-link,
+.as-dialog .as-icon {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.as-dialog header svg,
+.as-option svg {
+  color: #896b17;
+  flex: none;
+}
+.as-progress {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  gap: 1rem;
+  margin: 0.2rem 0 0.4rem;
+}
+.as-progress progress {
+  flex: 1;
+  min-width: 0;
+  height: 5px;
+  border-radius: 8px;
+  overflow: hidden;
+  accent-color: #bd9827;
+}
+.as-progress progress::-webkit-progress-bar {
+  background: #eeede8;
+}
+.as-progress progress::-webkit-progress-value {
+  background: #c8a131;
+}
+.as-dialog .as-body {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--pad);
+  flex: 1;
+  min-height: 0;
+  outline: none;
+  scroll-padding: 1rem;
+}
+.as-dialog h2 {
+  font-weight: 650;
+  font-size: clamp(1.3rem, 4vw, 1.7rem);
+  line-height: 1.23;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.8rem;
+}
+.as-dialog h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+.as-dialog p {
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0 0 1rem;
+}
+.as-dialog small {
+  display: block;
+  color: #635f55;
+  line-height: 1.5;
+  font-size: 0.82rem;
+  margin: 0.25rem 0;
+}
+.as-dialog fieldset,
+.as-dialog legend,
+.as-dialog label,
+.as-dialog .field-input,
+.as-dialog .as-option > span,
+.as-dialog .btn {
+  min-width: 0;
+  max-width: 100%;
+}
+.as-dialog fieldset {
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.as-dialog .btn,
+.as-dialog button {
+  white-space: normal;
+  line-height: 1.35;
+  min-height: 44px;
+  justify-content: center;
+}
+.as-dialog button {
+  transition:
+    background-color 150ms,
+    border-color 150ms;
+}
+.as-dialog button:disabled {
+  opacity: 0.55;
+}
+.as-dialog .as-link {
+  font-size: 0.86rem;
+  font-weight: 550;
+  border-radius: 9px;
+  padding: 0.55rem;
+  color: #57471b;
+  justify-self: start;
+}
+.as-dialog .as-link:hover,
+.as-dialog .as-icon:hover,
+.as-dialog .as-option:hover {
+  background: #f4f2ea;
+}
+.as-dialog .as-icon {
+  width: 44px;
+  flex: none;
+  border-radius: 50%;
+}
+.as-row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.as-grid,
+.as-stack,
+.as-dates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.85rem;
+}
+.as-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.as-dates {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: 0.5rem;
+}
+.as-dates .field-input {
+  padding: 0.5rem;
+}
+.as-dialog .as-option,
+.as-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+  text-align: left;
+}
+.as-dialog .as-option {
+  display: flex;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: flex-start;
+  cursor: pointer;
+  width: 100%;
+  font-weight: 500;
+}
+.as-dialog .as-option strong {
+  font-weight: 600;
+}
+.as-dialog .as-option small {
+  font-weight: 400;
+}
+.as-dialog .as-option[aria-pressed='true'],
+.as-dialog .as-option:has(:checked) {
+  background: #fcf7e8;
+  border-color: #c7a849;
+  box-shadow: inset 0 0 0 1px #e9d48e;
+}
+.as-option input {
+  accent-color: #171717;
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.as-dialog label,
+.as-dialog legend {
+  display: block;
+  font-weight: 550;
+  font-size: 0.9rem;
+}
+.as-dialog .field-input {
+  display: block;
+  margin-top: 0.45rem;
+  font-weight: 400;
+}
+.as-dialog textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+.as-card label {
+  margin: 0.85rem 0;
+}
+.as-dialog .as-quote {
+  margin: 0.85rem 0;
+  background: #faf7ed;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  color: #3f381f;
+}
+.as-dialog summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  color: #6b5614;
+  font-size: 0.85rem;
+  font-weight: 550;
+}
+.as-actions {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.as-status {
+  font-size: 0.77rem;
+  background: #f3f2ee;
+  padding: 0.25rem 0.6rem;
+  border-radius: 30px;
+  font-weight: 550;
+}
+.as-card[data-status='Confirmada'] .as-status {
+  background: #ebf5eb;
+  color: #246338;
+}
+.as-dialog ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+}
+.as-dialog li + li {
+  margin-top: 0.5rem;
+}
+.as-dialog .as-error {
+  background: #fff2f0;
+  color: #913316;
+  padding: 0.6rem var(--pad);
+  margin: 0;
+  font-size: 0.85rem;
+}
+.as-dialog footer {
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  padding-bottom: calc(0.7rem + env(safe-area-inset-bottom));
+}
+.as-dialog footer .btn-primary {
+  margin-left: auto;
+}
+@media (max-width: 680px) {
+  .as-dialog {
+    inset: var(--as-top, 0) 0 auto;
+    margin: 0;
+    width: 100%;
+    height: var(--as-height, 100dvh);
+    border: 0;
+    border-radius: 0;
+  }
+  .as-dialog header {
+    padding-top: calc(0.35rem + env(safe-area-inset-top));
+  }
+  .as-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .as-dialog .as-option,
+  .as-card {
+    padding: 0.85rem;
+  }
+  .as-dialog footer .btn {
+    flex: 1;
+    padding-inline: 0.65rem;
+  }
+  .as-dialog .as-action {
+    gap: 0.25rem;
+  }
+}

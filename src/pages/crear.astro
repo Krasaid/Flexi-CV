@@ -1,0 +1,11 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import OnboardingApp from '@/features/onboarding/OnboardingApp';
+---
+
+<BaseLayout
+  title="Empezar | Flexi CV"
+  description="Elegí cómo querés empezar tu currículum en Flexi CV."
+>
+  <OnboardingApp client:load />
+</BaseLayout>

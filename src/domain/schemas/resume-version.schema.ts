@@ -84,3 +84,17 @@ export function createDefaultResumeVersion(params: {
     updatedAt: params.now,
   });
 }
+
+export const firstJobOrder: SectionKey[] = [
+  'personalInfo',
+  'education',
+  'projects',
+  'volunteerExperience',
+  'skills',
+  'workExperience',
+  'professionalSummary',
+  'languages',
+  'certifications',
+  'references',
+  'additionalInformation',
+];

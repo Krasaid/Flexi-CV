@@ -31,9 +31,26 @@ Ver árbol en `README.md`. Módulos previstos por feature: landing, onboarding, 
 - **Banco v2**: se conserva el módulo original en `resources/` y se integra una copia tipada en `src/infrastructure/catalog/`.
 - **Sin SSR/backend**: salida estática para Firebase Hosting.
 
-## Límites actuales (fase 2)
+## Asistente de redacción
 
-- Solo existe página de verificación base (no landing/editor final).
-- No hay PDF/pdfmake ni PDF.js aún.
-- No hay PWA/service worker implementado (solo manifest base).
-- La UI de asistente no está construida (solo lógica de banco integrada).
+`EditorApp` monta `AssistantEntryCard` y recibe la sección de destino tras la aplicación. La tarjeta carga `AssistantWizard` mediante `React.lazy`. El catálogo y el motor se descargan al abrir el asistente. Los componentes de `steps/` reciben el borrador y acciones de cambio. El diálogo nativo se monta fuera del formulario para evitar interferencias con la navegación y la vista previa.
+
+- `assistant-service.ts` coordina la validación, la generación incremental, las confirmaciones y las habilidades sugeridas.
+- `assistant-mapping.ts` calcula el resumen, detecta duplicados y construye una copia validada del perfil mediante las fábricas del dominio. Ambos servicios son independientes de React.
+- `useAssistantDraft` controla el autoguardado y bloquea envíos simultáneos. `assistant-draft-service.ts` serializa operaciones sobre la tabla existente o sobre el estado temporal de Zustand.
+- `commitAssistant` espera la escritura manual pendiente. `applyAssistantDraft` compara revisiones, guarda el perfil y elimina el borrador dentro de la misma transacción. La vista previa lee el estado ya confirmado.
+- Si el guardado está desactivado, el onboarding abre el editor en la misma página para mantener el perfil en memoria. Las preferencias del navegador están separadas del contenido temporal.
+
+Ver [flujo y privacidad](ASSISTANT.md) y [esquemas](DATA_MODEL.md).
+
+## Documento visible y PDF
+
+El editor mantiene el perfil y la versión en Zustand. El servicio puro `src/domain/services/visible-resume.ts` proyecta bloques visibles en orden de lectura, sin depender del almacenamiento ni del asistente. `ResumePreview` adapta esos bloques a HTML. `forExport` aplica la validación de exportación a la misma fuente de datos.
+
+El módulo `src/features/pdf/` gestiona acciones, revisión, invalidación de resultados y foco. `src/infrastructure/pdf/` resuelve imágenes del perfil, registra fuentes locales, prepara la maquetación para pdfmake y descarga el Blob. PDF.js recibe una copia del archivo revisado y solo pinta la página activa. El código del worker y las fuentes pueden reutilizarse localmente durante la sesión. Los binarios del CV no se persisten en la base de datos.
+
+Ver [PDF.md](PDF.md) para la API, pruebas, límites y puntos de extensión.
+
+## Límites actuales
+
+La vista HTML inmediata no pagina. La revisión del archivo final muestra los saltos reales. ATS, instalación offline y sincronización quedan fuera de esta entrega.

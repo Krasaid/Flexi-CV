@@ -1,0 +1,37 @@
+.as-entry {
+  background: #fcf8ec;
+  border: 1px solid #ecdfb9;
+  border-radius: 14px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+  color: #332b16;
+}
+.as-entry.compact {
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.as-entry p {
+  margin: 0.4rem 0 0.8rem;
+  color: #5f5849;
+  font-size: 0.89rem;
+  line-height: 1.6;
+}
+.as-entry .btn {
+  font-size: 0.86rem;
+  padding: 0.65rem 0.85rem;
+  white-space: normal;
+}
+.as-entry svg {
+  color: #92721b;
+  flex: none;
+}
+.as-resume > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.as-resume {
+  margin-bottom: 0.6rem;
+}

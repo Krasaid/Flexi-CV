@@ -6,15 +6,15 @@ Proyecto de **Nexbytes** (El Salvador).
 
 ## Estado actual
 
-**MVP en construcción — fases 0, 1 y 2 completadas (base técnica).**
+**MVP en construcción — fases 0 a 5 implementadas.**
 
 - [x] Fase 0: auditoría inicial e integración del módulo `FlexiCV-Banco-v2`.
 - [x] Fase 1: fundación del proyecto (Astro + React + TypeScript + Tailwind + calidad + docs).
 - [x] Fase 2: dominio y persistencia (esquema Zod, Dexie/IndexedDB, Zustand, respaldos JSON).
-- [ ] Fase 3: interfaz inicial (landing, onboarding, editor).
-- [ ] Fase 4: asistente guiado.
-- [ ] Fase 5: plantillas y PDF.
-- [ ] Fase 6: inspector ATS.
+- [x] Fase 3: landing, onboarding, editor responsive, vista previa HTML y configuración de respaldo.
+- [x] Fase 4 — [Asistente guiado de redacción](docs/ASSISTANT.md), borradores locales y confirmación individual.
+- [x] Fase 5 — Revisión y descarga local de [PDF en Carta y A4](docs/PDF.md).
+- [x] Fase 6: inspector ATS (verificación con cinco PDF de control en [ATS.md](docs/ATS.md)).
 - [ ] Fase 7: PWA, accesibilidad, rendimiento y lanzamiento.
 
 ## Principios
@@ -34,7 +34,7 @@ Proyecto de **Nexbytes** (El Salvador).
 - **Frontend:** Astro + React + TypeScript (strict) + Tailwind CSS + Lucide React.
 - **Estado/formularios:** Zustand, React Hook Form, Zod.
 - **Persistencia local:** Dexie.js + IndexedDB.
-- **Documentos (planificado):** pdfmake + PDF.js.
+- **Documentos** con pdfmake y PDF.js bajo demanda.
 - **Pruebas:** Vitest, Testing Library, Playwright.
 - **Calidad:** ESLint, Prettier, Astro Check, TypeScript strict.
 - **Infra:** Firebase Hosting (estático) + Cloudflare R2 (recursos públicos opcionales).
@@ -73,6 +73,20 @@ Abre la URL que muestra Astro (por defecto `http://localhost:4321`).
 | `npm run test`         | Vitest (unitarias/integración)                  |
 | `npm run test:watch`   | Vitest en modo watch                            |
 | `npm run test:e2e`     | Playwright (requiere build/preview y navegador) |
+| `npm run test:pdf` | Descargas reales, extracción y revisión sobre el build |
+| `npm run audit:visual` | Compila y captura el editor y el asistente en Chromium |
+
+## Redactar una experiencia
+
+En Experiencia laboral, Proyectos o Voluntariado, elegí **Ayudarme a redactar**. Si elegiste «Busco mi primer empleo», también podés empezar en Datos personales. Seleccioná las actividades que realizaste, agregá detalles si querés y revisá las propuestas. Solo se incorporan las que confirmás. Podés crear un registro o ampliar uno anterior.
+
+El asistente usa reglas locales del Banco v2. Podés guardar un borrador en este navegador y continuar después. Con el guardado desactivado se pierde al cerrar o recargar la página. La redacción funciona sin conexión una vez cargados los recursos. El [manual del asistente](docs/ASSISTANT.md) explica las reglas y los límites.
+
+## Revisar y descargar el PDF
+
+Desde el editor elegí **Ver PDF final** para revisar la paginación o **Descargar PDF** para obtener el archivo directamente. En Personalización podés elegir Harvard Classic o Minimal y Carta o A4. Las dos acciones comparten el mismo documento mientras la edición siga vigente. El procesamiento es local y funciona en modo temporal. La primera carga del motor, las fuentes o el visor requiere que sus recursos estén disponibles.
+
+El [manual de PDF](docs/PDF.md) explica los datos mínimos, la selección de contenido y los límites de la revisión. Las fuentes incrustadas son Liberation Serif y Sans bajo [SIL OFL 1.1](public/licenses/Liberation-OFL.txt).
 
 ## Arquitectura
 

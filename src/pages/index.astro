@@ -1,34 +1,781 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import FoundationDemo from '@/components/shared/FoundationDemo';
+
+const benefits = [
+  {
+    title: 'Tu primer empleo',
+    text: 'Convertí tus estudios, proyectos y actividades en experiencia que podés explicar con claridad.',
+    icon: 'spark',
+  },
+  {
+    title: 'Privacidad desde el inicio',
+    text: 'Tu información permanece en tu dispositivo. Vos decidís cuándo exportarla o eliminarla.',
+    icon: 'shield',
+  },
+  {
+    title: 'Diseño profesional',
+    text: 'Currículums claros, ordenados y fáciles de leer, con una estructura pensada para reclutadores.',
+    icon: 'doc',
+  },
+  {
+    title: 'Sin registros',
+    text: 'Comenzá directamente desde el navegador. Sin cuentas, sin contraseñas y sin fricción.',
+    icon: 'user',
+  },
+  {
+    title: 'Código abierto',
+    text: 'Una herramienta desarrollada para la comunidad, transparente y lista para mejorar con el tiempo.',
+    icon: 'code',
+  },
+  {
+    title: 'Sin pagos ocultos',
+    text: 'Utilizá las herramientas disponibles gratuitamente, sin marcas de agua ni límites de descarga.',
+    icon: 'heart',
+  },
+];
+
+const faqs = [
+  {
+    q: '¿Flexi CV es gratuito?',
+    a: 'Sí. Flexi CV es gratuito y de código abierto. Podés crear, editar y descargar tu currículum sin pagos ni marcas de agua.',
+  },
+  {
+    q: '¿Necesito experiencia laboral?',
+    a: 'No. Podés empezar con tus estudios, proyectos, voluntariado, actividades familiares o habilidades. El editor te ayuda a organizar lo que ya tenés.',
+  },
+  {
+    q: '¿Dónde se guarda mi información?',
+    a: 'Tu información se guarda localmente en este dispositivo (en el navegador). No se envía a servidores por defecto.',
+  },
+  {
+    q: '¿Puedo utilizarlo desde mi celular?',
+    a: 'Sí. La experiencia está diseñada para móvil primero, y también funciona en tablet y escritorio.',
+  },
+  {
+    q: '¿Qué significa ATS?',
+    a: 'ATS es un sistema que usan algunas empresas para revisar currículums. Flexi CV busca usar estructuras claras y texto legible para ayudar a la compatibilidad, sin prometer aprobación universal.',
+  },
+  {
+    q: '¿Cómo puedo recuperar mi currículum?',
+    a: 'Si usás el mismo navegador y no borraste los datos del sitio, podés continuar donde lo dejaste. También podés exportar un respaldo JSON para guardarlo por tu cuenta.',
+  },
+  {
+    q: '¿Qué sucede si cambio de dispositivo?',
+    a: 'Los datos locales no se transfieren automáticamente. Para mover tu currículum, exportá un respaldo JSON e importalo en el otro dispositivo.',
+  },
+  {
+    q: '¿Cómo puedo eliminar mis datos?',
+    a: 'Podés eliminar el currículum actual o borrar todos los datos locales desde la configuración del editor. También podés borrar los datos del sitio desde tu navegador.',
+  },
+];
 ---
 
 <BaseLayout
-  title="Flexi CV | Base del proyecto"
-  description="Base técnica de Flexi CV: Astro, React, Tailwind y persistencia local."
+  title="Flexi CV | Tu próximo empleo comienza aquí"
+  description="Creá un currículum profesional paso a paso. Gratis, sin registro y con tus datos bajo tu control."
 >
-  <main id="contenido" class="min-h-screen bg-[var(--bg)]">
-    <div class="border-b border-[var(--border)] bg-white/80 backdrop-blur">
-      <div class="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
-        <div class="flex items-center gap-3">
-          <div
-            class="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--primary)] text-sm font-bold text-white"
-          >
-            FC
+  <header class="site-header">
+    <div class="container-page nav-wrap">
+      <a class="brand" href="/" aria-label="Flexi CV inicio">
+        <span class="brand-mark" aria-hidden="true">FC</span>
+        <span class="brand-name">Flexi <span class="brand-accent">CV</span></span>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Abrir menú">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+
+      <nav class="main-nav" id="mainNav" aria-label="Principal">
+        <a href="#como-funciona">Cómo funciona</a>
+        <a href="#plantillas">Plantillas</a>
+        <a href="/privacidad">Privacidad</a>
+        <a href="#preguntas">Preguntas frecuentes</a>
+        <a class="btn btn-primary nav-cta" href="/crear">Crear mi CV</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container-page hero-grid">
+        <div class="hero-copy">
+          <p class="section-kicker">Gratis y de código abierto</p>
+          <h1 class="hero-title">
+            Tu próximo empleo
+            <span class="hero-title-serif">comienza aquí.</span>
+          </h1>
+          <p class="hero-lead">
+            Creá un currículum profesional paso a paso, incluso si nunca has trabajado.
+            Sin registros, sin marcas de agua y con tus datos bajo tu control.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="/crear">
+              Crear mi currículum
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <button class="btn btn-secondary" id="openDemo" type="button">Ver ejemplo</button>
           </div>
-          <div>
-            <p class="text-sm font-semibold leading-none text-[var(--text)]">Flexi CV</p>
-            <p class="mt-1 text-xs text-[var(--text-secondary)]">Nexbytes · Fase 0–2</p>
+          <p class="hero-trust">Sin registro <span aria-hidden="true">·</span> Gratis <span aria-hidden="true">·</span> Datos en tu dispositivo</p>
+        </div>
+
+        <div class="hero-visual" aria-label="Vista previa de Flexi CV">
+          <div class="editor-mock">
+            <div class="editor-mock-top">
+              <div class="editor-mock-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <div class="editor-mock-title">Flexi CV · Editor</div>
+              <div class="editor-mock-save"><span class="save-dot" aria-hidden="true"></span>Guardado</div>
+            </div>
+            <div class="editor-mock-body">
+              <div class="editor-mock-side" aria-hidden="true">
+                <div class="side-item active"><span class="side-dot"></span>Datos personales</div>
+                <div class="side-item"><span class="side-dot"></span>Perfil profesional</div>
+                <div class="side-item"><span class="side-dot"></span>Experiencia</div>
+                <div class="side-item"><span class="side-dot"></span>Educación</div>
+                <div class="side-item"><span class="side-dot"></span>Habilidades</div>
+              </div>
+              <div class="editor-mock-form" aria-hidden="true">
+                <div class="mock-label">Nombre</div>
+                <div class="mock-input">María Fernanda</div>
+                <div class="mock-label">Apellido</div>
+                <div class="mock-input">Martínez López</div>
+                <div class="mock-label">Título profesional</div>
+                <div class="mock-input muted">Asistente administrativa</div>
+                <div class="mock-check"><span class="mock-check-icon">✓</span> Revisión del documento: lista</div>
+              </div>
+              <div class="editor-mock-preview">
+                <div class="resume-paper">
+                  <div class="paper-name">MARÍA FERNANDA MARTÍNEZ LÓPEZ</div>
+                  <div class="paper-role">Asistente administrativa</div>
+                  <div class="paper-contact">San Salvador, El Salvador · maria.martinez@ejemplo.com · +503 7000 0000</div>
+                  <div class="paper-rule"></div>
+                  <div class="paper-section">PERFIL PROFESIONAL</div>
+                  <div class="paper-text">Estudiante de administración con experiencia en atención al cliente y organización de documentos.</div>
+                  <div class="paper-section">EXPERIENCIA</div>
+                  <div class="paper-row"><strong>Auxiliar de atención al cliente</strong><span>2024</span></div>
+                  <div class="paper-text small">Tienda El Ahorro · San Salvador</div>
+                  <div class="paper-bullet">• Atendí consultas sobre precios y disponibilidad por WhatsApp.</div>
+                  <div class="paper-bullet">• Registré las ventas del día y evité duplicados.</div>
+                  <div class="paper-section">EDUCACIÓN</div>
+                  <div class="paper-row"><strong>Bachillerato técnico, Administración</strong><span>2022 – Actual</span></div>
+                  <div class="paper-text small">Universidad de El Salvador</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <span
-          class="rounded-full border border-[var(--border)] bg-[var(--bg)] px-3 py-1 text-xs text-[var(--text-secondary)]"
-        >
-          MVP en construcción
-        </span>
+      </div>
+    </section>
+
+    <!-- BENEFITS -->
+    <section class="section" id="beneficios">
+      <div class="container-page">
+        <div class="section-head">
+          <p class="section-kicker">Por qué Flexi CV</p>
+          <h2 class="section-title">Todo lo que necesitás para dar <span class="serif">el siguiente paso.</span></h2>
+        </div>
+        <div class="bento">
+          {benefits.map((b, i) => (
+            <article class={`bento-card ${i === 0 || i === 1 ? 'bento-wide' : ''}`}>
+              <div class="bento-icon" aria-hidden="true">
+                {b.icon === 'spark' && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m12 3 1.9 4.9L19 10l-5.1 2.1L12 17l-1.9-4.9L5 10l5.1-2.1L12 3Z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></svg>}
+                {b.icon === 'shield' && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 20 6v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6l8-3Z"/><path d="m9 12 2 2 4-5"/></svg>}
+                {b.icon === 'doc' && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7l-5-5Z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h6"/></svg>}
+                {b.icon === 'user' && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>}
+                {b.icon === 'code' && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>}
+                {b.icon === 'heart' && <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-4.4-9.3-9A5.5 5.5 0 0 1 12 7.6 5.5 5.5 0 0 1 21.3 12c-2.3 4.6-9.3 9-9.3 9Z"/></svg>}
+              </div>
+              <h3>{b.title}</h3>
+              <p>{b.text}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+    <!-- HOW IT WORKS -->
+    <section class="section section-alt" id="como-funciona">
+      <div class="container-page">
+        <div class="section-head">
+          <p class="section-kicker">Cómo funciona</p>
+          <h2 class="section-title">De una hoja en blanco <span class="serif">a tu currículum.</span></h2>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card">
+            <div class="step-num">01</div>
+            <h3>Contanos sobre vos</h3>
+            <p>Completá tus datos, estudios y lo que sabés hacer. No necesitás experiencia previa.</p>
+            <div class="step-mini" aria-hidden="true">
+              <div class="mini-label">Nombre</div><div class="mini-field">Tu nombre</div>
+              <div class="mini-label">Objetivo</div><div class="mini-field">Primer empleo</div>
+            </div>
+          </article>
+          <article class="step-card">
+            <div class="step-num">02</div>
+            <h3>Organizá tu experiencia</h3>
+            <p>Agregá trabajos, proyectos o actividades. Podés ordenar y editar cada sección con facilidad.</p>
+            <div class="step-mini" aria-hidden="true">
+              <div class="mini-row"><span class="mini-pill">Experiencia</span><span class="mini-pill muted">Educación</span></div>
+              <div class="mini-list"><span></span><span></span><span></span></div>
+            </div>
+          </article>
+          <article class="step-card">
+            <div class="step-num">03</div>
+            <h3>Revisá tu currículum</h3>
+            <p>Elegí una plantilla, revisá la vista previa y descargá tu CV cuando esté listo.</p>
+            <div class="step-mini" aria-hidden="true">
+              <div class="mini-doc"><div class="mini-doc-line dark"></div><div class="mini-doc-line"></div><div class="mini-doc-line short"></div><div class="mini-doc-line"></div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIRST JOB -->
+    <section class="section" id="primer-empleo">
+      <div class="container-page first-job-grid">
+        <div>
+          <p class="section-kicker">Para empezar</p>
+          <h2 class="section-title">¿Sentís que no tenés <span class="serif">experiencia?</span></h2>
+          <p class="section-lead">Ayudar en un negocio familiar, realizar horas sociales, participar en proyectos o vender por tu cuenta también puede aportar valor a tu currículum.</p>
+          <p class="section-lead muted-note">La clave está en explicar qué hiciste y qué aprendiste, con honestidad y claridad.</p>
+        </div>
+        <div class="transform-card">
+          <p class="transform-label">Ejemplo orientativo</p>
+          <div class="transform-before">
+            <span class="transform-tag">Lo que escribiste</span>
+            <p>“Le ayudaba a mi mamá en la tienda y revisaba los productos.”</p>
+          </div>
+          <div class="transform-arrow" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v14"/><path d="m6 13 6 6 6-6"/></svg>
+          </div>
+          <div class="transform-after">
+            <span class="transform-tag gold">Redacción sugerida</span>
+            <p>“Apoyé en la atención de clientes y en la revisión de existencias del negocio familiar.”</p>
+          </div>
+          <p class="transform-note">El ejemplo solo mejora la redacción de lo que la persona ya indicó. No agrega tareas ni logros no confirmados.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEMPLATES -->
+    <section class="section section-alt" id="plantillas">
+      <div class="container-page">
+        <div class="section-head row">
+          <div>
+            <p class="section-kicker">Plantillas</p>
+            <h2 class="section-title">Un diseño profesional <span class="serif">para cada etapa.</span></h2>
+          </div>
+          <p class="section-lead compact">Dos plantillas claras, con una sola columna y texto fácil de leer.</p>
+        </div>
+        <div class="templates-grid">
+          <button class="template-card" data-template-preview="harvard" type="button" aria-label="Ampliar plantilla Harvard Classic">
+            <div class="template-preview">
+              <div class="tpl-doc harvard">
+                <div class="tpl-name">NOMBRE APELLIDO</div>
+                <div class="tpl-contact">Ciudad, El Salvador · correo@ejemplo.com · +503 0000 0000</div>
+                <div class="tpl-hr"></div>
+                <div class="tpl-h">EDUCACIÓN</div>
+                <div class="tpl-row"><span>Universidad de El Salvador</span><span>2022 – Actual</span></div>
+                <div class="tpl-p">Bachillerato técnico en Administración</div>
+                <div class="tpl-h">EXPERIENCIA</div>
+                <div class="tpl-row"><span>Negocio familiar</span><span>2023 – 2024</span></div>
+                <div class="tpl-p">Asistente de atención al cliente</div>
+                <div class="tpl-li">• Apoyé en la atención de clientes y la organización de productos.</div>
+              </div>
+            </div>
+            <div class="template-meta">
+              <div><h3>Harvard Classic</h3><p>Formal, editorial y tradicional.</p></div>
+              <span class="template-zoom">Ampliar</span>
+            </div>
+          </button>
+          <button class="template-card" data-template-preview="minimal" type="button" aria-label="Ampliar plantilla Minimal">
+            <div class="template-preview">
+              <div class="tpl-doc minimal">
+                <div class="tpl-name">Nombre Apellido</div>
+                <div class="tpl-contact">Ciudad, El Salvador · correo@ejemplo.com · +503 0000 0000</div>
+                <div class="tpl-h">Perfil</div>
+                <div class="tpl-p">Estudiante con interés en aprender y aportar en un entorno profesional.</div>
+                <div class="tpl-h">Educación</div>
+                <div class="tpl-row"><span>Bachillerato técnico</span><span>2024</span></div>
+                <div class="tpl-p">Instituto Nacional</div>
+                <div class="tpl-h">Habilidades</div>
+                <div class="tpl-p">Atención al cliente · Organización · Microsoft Excel</div>
+              </div>
+            </div>
+            <div class="template-meta">
+              <div><h3>Minimal</h3><p>Limpia, moderna y fácil de recorrer.</p></div>
+              <span class="template-zoom">Ampliar</span>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRIVACY -->
+    <section class="section privacy-section" id="privacidad">
+      <div class="container-page privacy-grid">
+        <div>
+          <p class="section-kicker light">Privacidad</p>
+          <h2 class="section-title light">Tu información <span class="serif gold">te pertenece.</span></h2>
+          <p class="section-lead light">Flexi CV guarda tu currículum en este dispositivo. Podés editarlo, crear una copia de seguridad o eliminarlo cuando lo necesités.</p>
+          <a class="privacy-link" href="/privacidad">Leer política de privacidad
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+        <div class="privacy-points">
+          <div class="privacy-point">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="2"/><path d="M4 5v7c0 1.1 3.6 2 8 2s8-.9 8-2V5"/><path d="M4 12v7c0 1.1 3.6 2 8 2s8-.9 8-2v-7"/></svg>
+            <div><h3>Guardado local</h3><p>La información se almacena en tu navegador, no en una cuenta.</p></div>
+          </div>
+          <div class="privacy-point">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M4 17v2h16v-2"/></svg>
+            <div><h3>Respaldo bajo tu control</h3><p>Podés exportar un archivo JSON e importarlo cuando lo necesités.</p></div>
+          </div>
+          <div class="privacy-point">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 3 0 1 13h10l1-13h3"/><path d="M10 11v5"/><path d="M14 11v5"/><path d="M9 6V4h6v2"/></svg>
+            <div><h3>Borrado claro</h3><p>Si borrás los datos del navegador, también podés perder los documentos guardados localmente. Hacé un respaldo antes.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="preguntas">
+      <div class="container-page faq-layout">
+        <div class="section-head">
+          <p class="section-kicker">Preguntas frecuentes</p>
+          <h2 class="section-title">Respuestas <span class="serif">claras.</span></h2>
+        </div>
+        <div class="faq-list">
+          {faqs.map((faq) => (
+            <details class="faq-item">
+              <summary>
+                <span>{faq.q}</span>
+                <svg class="faq-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+              </summary>
+              <div class="faq-answer"><p>{faq.a}</p></div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final-cta">
+      <div class="container-page final-cta-inner">
+        <p class="section-kicker">Listo para empezar</p>
+        <h2 class="section-title">Empezá hoy a preparar <span class="serif">tu próxima oportunidad.</span></h2>
+        <p class="section-lead">Un currículum claro puede abrir la puerta. El primer paso es más sencillo de lo que parece.</p>
+        <a class="btn btn-primary" href="/crear">Crear mi currículum</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container-page footer-inner">
+      <div class="footer-brand">
+        <div class="brand-name">Flexi <span class="brand-accent">CV</span></div>
+        <p>Desarrollado por <a href="https://nexbytes1.web.app/" target="_blank" rel="noopener noreferrer">Nexbytes</a> · El Salvador</p>
+      </div>
+      <div class="footer-links">
+        <a href="/privacidad">Privacidad</a>
+        <a href="https://opensource.org/license/mit" target="_blank" rel="noopener noreferrer">Licencia MIT</a>
+        <a href="https://nexbytes1.web.app/" target="_blank" rel="noopener noreferrer">Nexbytes</a>
       </div>
     </div>
+  </footer>
 
-    <FoundationDemo client:load />
-  </main>
+  <!-- Demo modal -->
+  <dialog class="demo-dialog" id="demoDialog" aria-labelledby="demoTitle">
+    <div class="demo-dialog-inner">
+      <div class="demo-dialog-head">
+        <div>
+          <p class="demo-label">Ejemplo de demostración</p>
+          <h2 id="demoTitle">Así se ve un currículum en Flexi CV</h2>
+        </div>
+        <button class="btn btn-ghost" id="closeDemo" type="button" aria-label="Cerrar">Cerrar</button>
+      </div>
+      <div class="demo-dialog-body">
+        <div class="demo-doc">
+          <div class="paper-name">MARÍA FERNANDA MARTÍNEZ LÓPEZ</div>
+          <div class="paper-role">Asistente administrativa</div>
+          <div class="paper-contact">San Salvador, El Salvador · maria.martinez@ejemplo.com · +503 7000 0000 · linkedin.com/in/maria-martinez-ejemplo</div>
+          <div class="paper-rule"></div>
+          <div class="paper-section">PERFIL PROFESIONAL</div>
+          <div class="paper-text">Estudiante de administración de empresas con experiencia en atención al cliente y organización de documentos. Me caracterizo por el orden, la responsabilidad y la comunicación clara.</div>
+          <div class="paper-section">EXPERIENCIA</div>
+          <div class="paper-row"><strong>Auxiliar de atención al cliente</strong><span>Feb 2024 – Nov 2024</span></div>
+          <div class="paper-text small">Tienda El Ahorro · San Salvador, El Salvador</div>
+          <div class="paper-bullet">• Atendí consultas sobre precios y disponibilidad por WhatsApp.</div>
+          <div class="paper-bullet">• Registré las ventas del día en una hoja de cálculo y evité duplicados.</div>
+          <div class="paper-section">EDUCACIÓN</div>
+          <div class="paper-row"><strong>Bachillerato técnico, Administración</strong><span>2022 – Actual</span></div>
+          <div class="paper-text small">Universidad de El Salvador</div>
+          <div class="paper-section">HABILIDADES</div>
+          <div class="paper-text">Atención al cliente · Microsoft Excel · Organización · Comunicación</div>
+        </div>
+      </div>
+      <p class="demo-foot">Datos ficticios para demostración. Tu currículum se crea con tu propia información.</p>
+    </div>
+  </dialog>
+
+  <!-- Template preview modal -->
+  <dialog class="demo-dialog" id="templateDialog" aria-labelledby="templateDialogTitle">
+    <div class="demo-dialog-inner template-dialog-inner">
+      <div class="demo-dialog-head">
+        <div>
+          <p class="demo-label">Vista previa</p>
+          <h2 id="templateDialogTitle">Plantilla</h2>
+        </div>
+        <button class="btn btn-ghost" id="closeTemplate" type="button">Cerrar</button>
+      </div>
+      <div class="demo-dialog-body" id="templateDialogBody"></div>
+    </div>
+  </dialog>
 </BaseLayout>
+<script>
+  const menuToggle = document.getElementById('menuToggle');
+  const mainNav = document.getElementById('mainNav');
+  menuToggle?.addEventListener('click', () => {
+    const open = mainNav?.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+
+  const demoDialog = document.getElementById('demoDialog') as HTMLDialogElement | null;
+  document.getElementById('openDemo')?.addEventListener('click', () => demoDialog?.showModal());
+  document.getElementById('closeDemo')?.addEventListener('click', () => demoDialog?.close());
+  demoDialog?.addEventListener('click', (e) => { if (e.target === demoDialog) demoDialog.close(); });
+
+  const templateDialog = document.getElementById('templateDialog') as HTMLDialogElement | null;
+  const templateDialogTitle = document.getElementById('templateDialogTitle');
+  const templateDialogBody = document.getElementById('templateDialogBody');
+  const templates: Record<string, { title: string; html: string }> = {
+    harvard: {
+      title: 'Harvard Classic',
+      html: `<div class="tpl-doc harvard large"><div class="tpl-name">ANA SOFÍA RAMÍREZ</div><div class="tpl-contact">Santa Ana, El Salvador · ana.ramirez@ejemplo.com · +503 7123 4567</div><div class="tpl-hr"></div><div class="tpl-h">PERFIL PROFESIONAL</div><div class="tpl-p">Estudiante de bachillerato con interés en atención al cliente y organización. Responsable, puntual y con disposición para aprender.</div><div class="tpl-h">EDUCACIÓN</div><div class="tpl-row"><span>Instituto Nacional de Santa Ana</span><span>2023 – Actual</span></div><div class="tpl-p">Bachillerato general</div><div class="tpl-h">EXPERIENCIA</div><div class="tpl-row"><span>Negocio familiar</span><span>2022 – 2024</span></div><div class="tpl-p">Apoyo en atención al cliente</div><div class="tpl-li">• Apoyé en la atención de clientes y en la revisión de existencias.</div><div class="tpl-li">• Organicé productos para facilitar su ubicación en el local.</div><div class="tpl-h">HABILIDADES</div><div class="tpl-p">Atención al cliente · Organización · Trabajo en equipo</div></div>`,
+    },
+    minimal: {
+      title: 'Minimal',
+      html: `<div class="tpl-doc minimal large"><div class="tpl-name">Ana Sofía Ramírez</div><div class="tpl-contact">Santa Ana, El Salvador · ana.ramirez@ejemplo.com · +503 7123 4567</div><div class="tpl-h">Perfil</div><div class="tpl-p">Estudiante de bachillerato con interés en atención al cliente y organización. Responsable, puntual y con disposición para aprender.</div><div class="tpl-h">Educación</div><div class="tpl-row"><span>Bachillerato general</span><span>2023 – Actual</span></div><div class="tpl-p">Instituto Nacional de Santa Ana</div><div class="tpl-h">Experiencia</div><div class="tpl-row"><span>Apoyo en negocio familiar</span><span>2022 – 2024</span></div><div class="tpl-li">• Apoyé en la atención de clientes y en la revisión de existencias.</div><div class="tpl-h">Habilidades</div><div class="tpl-p">Atención al cliente · Organización · Trabajo en equipo</div></div>`,
+    },
+  };
+  document.querySelectorAll('[data-template-preview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = (btn as HTMLElement).dataset.templatePreview || '';
+      const t = templates[key];
+      if (!t || !templateDialog || !templateDialogBody || !templateDialogTitle) return;
+      templateDialogTitle.textContent = t.title;
+      templateDialogBody.innerHTML = t.html;
+      templateDialog.showModal();
+    });
+  });
+  document.getElementById('closeTemplate')?.addEventListener('click', () => templateDialog?.close());
+  templateDialog?.addEventListener('click', (e) => { if (e.target === templateDialog) templateDialog.close(); });
+</script>
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(247,247,245,0.86);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(229,229,229,0.7);
+  }
+  .nav-wrap {
+    min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 0.7rem; color: var(--text-primary); }
+  .brand-mark {
+    width: 36px; height: 36px; border-radius: 10px; background: var(--primary); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700;
+  }
+  .brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em; }
+  .brand-accent { color: #A8891F; }
+  .menu-toggle {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; border: 1px solid var(--border); background: var(--surface);
+    border-radius: 10px; color: var(--text-primary);
+  }
+  .main-nav {
+    display: none; position: absolute; top: calc(100% + 8px); left: 1rem; right: 1rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 0.75rem; box-shadow: var(--shadow-float); flex-direction: column; align-items: stretch; gap: 0.25rem;
+  }
+  .main-nav.open { display: flex; }
+  .main-nav a:not(.btn) {
+    padding: 0.75rem 0.5rem; color: var(--text-secondary); font-size: 0.95rem; border-radius: 8px;
+  }
+  .main-nav a:not(.btn):hover { color: var(--text-primary); background: var(--surface-secondary); }
+  .nav-cta { margin-top: 0.25rem; width: 100%; }
+
+  @media (min-width: 980px) {
+    .menu-toggle { display: none; }
+    .main-nav {
+      display: flex; position: static; flex-direction: row; align-items: center; gap: 1.25rem;
+      padding: 0; border: 0; box-shadow: none; background: transparent;
+    }
+    .main-nav a:not(.btn) { padding: 0.25rem 0; }
+    .main-nav a:not(.btn):hover { background: transparent; }
+    .nav-cta { margin-top: 0; width: auto; margin-left: 0.5rem; }
+  }
+
+  /* Hero */
+  .hero { padding: 3.5rem 0 2rem; overflow: clip; }
+  .hero-grid { display: grid; gap: 2.5rem; align-items: center; }
+  .hero-copy { max-width: 640px; }
+  .hero-title {
+    margin: 1rem 0 0;
+    font-size: clamp(2.2rem, 7vw, 4.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .hero-title-serif {
+    display: block;
+    font-family: var(--font-serif);
+    font-weight: 600;
+    color: #3A3A3A;
+    letter-spacing: -0.03em;
+  }
+  .hero-lead {
+    margin: 1.5rem 0 0;
+    max-width: 560px;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    color: var(--text-secondary);
+  }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+  .hero-trust { margin-top: 1rem; font-size: 0.875rem; color: var(--text-muted); }
+  .hero-trust span { margin-inline: 0.4rem; color: #B8A46A; }
+
+  .hero-visual { min-width: 0; max-width: 100%; }
+  .editor-mock {
+    background: #fff; border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: var(--shadow-float); overflow: hidden; max-width: 100%;
+  }
+  .editor-mock-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); background: #FCFCFA; min-width:0;
+  }
+  .editor-mock-dots { display: flex; gap: 6px; }
+  .editor-mock-dots span { width: 9px; height: 9px; border-radius: 999px; background: #D8D8D4; }
+  .editor-mock-title { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .editor-mock-save { display: flex; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--text-secondary); }
+  .save-dot { width: 7px; height: 7px; border-radius: 999px; background: #6B8F62; }
+  .editor-mock-body { display: grid; grid-template-columns: 1fr; min-height: 340px; }
+  .editor-mock-side { display: none; padding: 1rem; border-right: 1px solid var(--border); background: #FBFBF9; }
+  .side-item { display: flex; align-items: center; gap: 0.6rem; padding: 0.65rem 0.5rem; font-size: 0.78rem; color: var(--text-secondary); border-radius: 8px; }
+  .side-item.active { background: #F3F2EE; color: var(--text-primary); font-weight: 500; }
+  .side-dot { width: 6px; height: 6px; border-radius: 999px; background: #D1D1CC; }
+  .side-item.active .side-dot { background: var(--accent); }
+  .editor-mock-form { padding: 1.25rem; border-bottom: 1px solid var(--border); }
+  .mock-label { font-size: 0.7rem; font-weight: 500; color: var(--text-secondary); margin-bottom: 0.35rem; margin-top: 0.8rem; }
+  .mock-label:first-child { margin-top: 0; }
+  .mock-input {
+    padding: 0.7rem 0.8rem; border: 1px solid var(--border); border-radius: 8px; font-size: 0.82rem;
+    color: var(--text-primary); background: #fff;
+  }
+  .mock-input.muted { color: var(--text-secondary); }
+  .mock-check { margin-top: 1.1rem; display: flex; align-items: center; gap: 0.55rem; font-size: 0.75rem; color: #5B6B55; }
+  .mock-check-icon { width: 18px; height: 18px; border-radius: 999px; background: #EEF3EC; color: #5B6B55; display: inline-flex; align-items: center; justify-content: center; font-size: 0.65rem; }
+  .editor-mock-preview { padding: 1.25rem; background: #F2F2EF; display: flex; justify-content: center; align-items: flex-start; }
+  .resume-paper {
+    overflow-wrap: anywhere; width: 100%; max-width: 340px; background: #fff; padding: 1.4rem 1.25rem; border: 1px solid #E8E8E4;
+    box-shadow: var(--shadow-doc); min-height: 320px;
+  }
+  .paper-name { font-family: "Times New Roman", Georgia, serif; font-size: 0.9rem; font-weight: 700; letter-spacing: 0.03em; color: #1a1a1a; text-align: center; }
+  .paper-role { font-size: 0.58rem; color: #555; text-align: center; margin-top: 0.2rem; }
+  .paper-contact { font-size: 0.48rem; color: #666; text-align: center; margin-top: 0.35rem; line-height: 1.5; }
+  .paper-rule { height: 1px; background: #333; margin: 0.7rem 0; }
+  .paper-section { font-size: 0.5rem; font-weight: 700; letter-spacing: 0.08em; color: #222; border-bottom: 1px solid #999; padding-bottom: 0.15rem; margin-top: 0.75rem; margin-bottom: 0.35rem; }
+  .paper-row { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.52rem; color: #222; }
+  .paper-text { font-size: 0.52rem; line-height: 1.6; color: #444; margin-top: 0.2rem; }
+  .paper-text.small { font-size: 0.48rem; color: #666; }
+  .paper-bullet { font-size: 0.48rem; line-height: 1.55; color: #444; margin-top: 0.15rem; padding-left: 0.1rem; }
+
+  @media (min-width: 980px) {
+    .hero { padding: 4.5rem 0 3rem; }
+    .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 2rem; }
+    .editor-mock-body { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+    .editor-mock-form { border-bottom: 0; border-right: 1px solid var(--border); }
+  }
+
+  @media (min-width: 1200px) {
+    .editor-mock-body { grid-template-columns: 170px minmax(0, 0.9fr) minmax(0, 1.1fr); }
+    .editor-mock-side { display: block; }
+  }
+
+  /* Sections */
+  .section { padding: 4.5rem 0; }
+  .section-alt { background: #F2F2EF; border-top: 1px solid #EAEAE7; border-bottom: 1px solid #EAEAE7; }
+  .section-head { margin-bottom: 2rem; max-width: 720px; }
+  .section-head.row { display: flex; flex-direction: column; gap: 1rem; max-width: none; }
+  .section-title {
+    margin: 0.9rem 0 0; font-size: clamp(1.9rem, 4vw, 3.2rem); line-height: 1.08;
+    letter-spacing: -0.035em; font-weight: 700; color: var(--text-primary);
+  }
+  .section-title .serif { font-family: var(--font-serif); font-weight: 600; color: #3E3E3C; }
+  .section-lead { margin: 1rem 0 0; font-size: 1rem; line-height: 1.8; color: var(--text-secondary); max-width: 620px; }
+  .section-lead.compact { margin-top: 0.5rem; }
+  .muted-note { color: var(--text-muted); font-size: 0.95rem; }
+
+  /* Bento */
+  .bento { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .bento-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 1.5rem; box-shadow: var(--shadow-card);
+  }
+  .bento-icon {
+    width: 42px; height: 42px; border-radius: 12px; background: var(--accent-soft); color: #8A6D1D;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 1.1rem;
+  }
+  .bento-card h3 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+  .bento-card p { margin: 0.6rem 0 0; color: var(--text-secondary); line-height: 1.75; font-size: 0.95rem; }
+  @media (min-width: 720px) { .bento { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) {
+    .bento { grid-template-columns: repeat(3, 1fr); }
+    .bento-wide { grid-column: span 1; }
+  }
+
+  /* Steps */
+  .steps-grid { display: grid; gap: 1rem; grid-template-columns: 1fr; }
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1.5rem;
+  }
+  .step-num { font-size: 0.8rem; font-weight: 600; color: #9A7B2A; letter-spacing: 0.06em; margin-bottom: 1rem; }
+  .step-card h3 { margin: 0; font-size: 1.15rem; letter-spacing: -0.02em; }
+  .step-card p { margin: 0.7rem 0 0; color: var(--text-secondary); line-height: 1.75; font-size: 0.94rem; }
+  .step-mini { margin-top: 1.25rem; padding: 1rem; background: #FAFAF8; border: 1px solid #ECECEA; border-radius: 12px; }
+  .mini-label { font-size: 0.65rem; color: var(--text-muted); margin-bottom: 0.25rem; margin-top: 0.5rem; }
+  .mini-label:first-child { margin-top: 0; }
+  .mini-field { padding: 0.55rem 0.7rem; background: #fff; border: 1px solid var(--border); border-radius: 8px; font-size: 0.75rem; color: var(--text-muted); }
+  .mini-row { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+  .mini-pill { padding: 0.3rem 0.6rem; border-radius: 999px; background: #EFEFED; font-size: 0.68rem; color: var(--text-primary); }
+  .mini-pill.muted { background: transparent; color: var(--text-muted); }
+  .mini-list span { display: block; height: 8px; background: #EBEBE8; border-radius: 999px; margin-top: 0.55rem; }
+  .mini-list span:nth-child(2) { width: 75%; }
+  .mini-list span:nth-child(3) { width: 55%; }
+  .mini-doc { background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; min-height: 110px; }
+  .mini-doc-line { height: 7px; background: #EBEBE8; border-radius: 999px; margin-top: 0.6rem; width: 85%; }
+  .mini-doc-line.dark { width: 60%; height: 9px; background: #D6D6D2; margin-top: 0; }
+  .mini-doc-line.short { width: 45%; }
+  @media (min-width: 900px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
+
+  /* First job */
+  .first-job-grid { display: grid; gap: 2rem; align-items: start; }
+  .transform-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+  }
+  .transform-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 1rem; }
+  .transform-before, .transform-after { padding: 1rem; border-radius: 12px; }
+  .transform-before { background: #FAFAF8; border: 1px solid #ECECEA; }
+  .transform-after { background: #FBF8EF; border: 1px solid #EFE6C8; }
+  .transform-tag { display: inline-block; font-size: 0.72rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 0.5rem; }
+  .transform-tag.gold { color: #8A6D1D; }
+  .transform-before p, .transform-after p { margin: 0; color: var(--text-primary); line-height: 1.75; font-size: 0.95rem; }
+  .transform-arrow { display: flex; justify-content: center; padding: 0.75rem; color: #A8891F; }
+  .transform-note { margin: 1rem 0 0; font-size: 0.8rem; line-height: 1.7; color: var(--text-muted); }
+  @media (min-width: 960px) { .first-job-grid { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+
+  /* Templates */
+  .templates-grid { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+  .template-card {
+    text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 1rem;
+    box-shadow: var(--shadow-card); transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  .template-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-float); }
+  .template-preview { background: #F0F0ED; border-radius: 12px; padding: 1.25rem; min-height: 320px; display: flex; align-items: flex-start; justify-content: center; }
+  .tpl-doc {
+    width: 100%; max-width: 360px; background: #fff; border: 1px solid #E6E6E2; box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+    padding: 1.5rem 1.25rem; min-height: 280px;
+  }
+  .tpl-doc.harvard .tpl-name { font-family: "Times New Roman", Georgia, serif; font-size: 1rem; font-weight: 700; text-align: center; letter-spacing: 0.02em; }
+  .tpl-doc.harvard .tpl-contact { font-size: 0.58rem; color: #666; text-align: center; margin-top: 0.35rem; line-height: 1.5; }
+  .tpl-doc.harvard .tpl-hr { height: 1px; background: #333; margin: 0.75rem 0; }
+  .tpl-doc.harvard .tpl-h { font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; border-bottom: 1px solid #999; padding-bottom: 0.15rem; margin-top: 0.8rem; margin-bottom: 0.35rem; }
+  .tpl-doc.harvard .tpl-row, .tpl-doc.minimal .tpl-row { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.6rem; color: #222; }
+  .tpl-doc.harvard .tpl-p, .tpl-doc.harvard .tpl-li { font-size: 0.56rem; color: #555; line-height: 1.6; margin-top: 0.15rem; }
+  .tpl-doc.minimal .tpl-name { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; color: #171717; }
+  .tpl-doc.minimal .tpl-contact { font-size: 0.6rem; color: #666; margin-top: 0.35rem; line-height: 1.5; padding-bottom: 0.8rem; border-bottom: 1px solid #e5e5e5; }
+  .tpl-doc.minimal .tpl-h { font-size: 0.64rem; font-weight: 600; color: #171717; margin-top: 0.9rem; margin-bottom: 0.35rem; }
+  .tpl-doc.minimal .tpl-p, .tpl-doc.minimal .tpl-li { font-size: 0.58rem; color: #555; line-height: 1.65; margin-top: 0.15rem; }
+  .tpl-doc.large { max-width: 680px; padding: 2rem; min-height: auto; }
+  .tpl-doc.large.harvard .tpl-name { font-size: 1.4rem; }
+  .tpl-doc.large .tpl-contact { font-size: 0.72rem; }
+  .tpl-doc.large .tpl-h { font-size: 0.72rem; margin-top: 1rem; }
+  .tpl-doc.large .tpl-row, .tpl-doc.large .tpl-p, .tpl-doc.large .tpl-li { font-size: 0.78rem; }
+  .template-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 0.25rem 0.25rem; }
+  .template-meta h3 { margin: 0; font-size: 1rem; }
+  .template-meta p { margin: 0.25rem 0 0; font-size: 0.85rem; color: var(--text-secondary); }
+  .template-zoom { font-size: 0.8rem; color: var(--text-muted); border: 1px solid var(--border); padding: 0.6rem 0.8rem; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+  @media (min-width: 900px) { .templates-grid { grid-template-columns: repeat(2, 1fr); } .section-head.row { flex-direction: row; justify-content: space-between; align-items: end; } }
+
+  /* Privacy */
+  .privacy-section { background: #1C1C1A; color: #F5F5F2; border-top: 0; border-bottom: 0; }
+  .privacy-grid { display: grid; gap: 2.5rem; }
+  .section-kicker.light { color: #CFCFC8; }
+  .section-kicker.light::before { background: var(--accent); }
+  .section-title.light { color: #F5F5F2; }
+  .section-title .gold { color: #E1C76A; }
+  .section-lead.light { color: #C9C9C2; }
+  .privacy-link { min-height:44px; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 1.5rem; color: #F0D77A; font-weight: 500; }
+  .privacy-link:hover { color: #F7E59E; }
+  .privacy-points { display: grid; gap: 1.25rem; }
+  .privacy-point { display: flex; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid #333330; }
+  .privacy-point:last-child { border-bottom: 0; }
+  .privacy-point svg { flex: none; color: #E1C76A; margin-top: 0.1rem; }
+  .privacy-point h3 { margin: 0; font-size: 1rem; color: #F5F5F2; }
+  .privacy-point p { margin: 0.35rem 0 0; color: #C2C2BB; line-height: 1.75; font-size: 0.92rem; }
+  @media (min-width: 900px) { .privacy-grid { grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; } }
+
+  /* FAQ */
+  .faq-layout { max-width: 920px; }
+  .faq-list { border-top: 1px solid var(--border); }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-item summary {
+    list-style: none; cursor: pointer; padding: 1.2rem 0; display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; font-size: 1rem; font-weight: 500; color: var(--text-primary);
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-icon { flex: none; color: var(--text-muted); }
+  .faq-icon path { transform-origin: center; transition: transform 180ms ease; }
+  .faq-item[open] .faq-icon path { transform: rotate(45deg); }
+  .faq-answer { padding: 0 2rem 1.25rem 0; }
+  .faq-answer p { margin: 0; color: var(--text-secondary); line-height: 1.8; font-size: 0.95rem; }
+
+  /* Final CTA / Footer */
+  .final-cta { padding: 4.5rem 0 5rem; border-top: 1px solid var(--border); background: #FBFBF9; }
+  .final-cta-inner { max-width: 760px; }
+  .final-cta .btn { margin-top: 1.75rem; }
+  .site-footer { padding: 2rem 0 2.5rem; border-top: 1px solid var(--border); background: #F7F7F5; }
+  .footer-inner { display: flex; flex-direction: column; gap: 1.25rem; justify-content: space-between; }
+  .footer-brand p { margin: 0.6rem 0 0; color: var(--text-secondary); font-size: 0.9rem; }
+  .footer-brand a, .footer-links a { display:inline-flex; align-items:center; min-height:44px; color: var(--text-secondary); }
+  .footer-brand a:hover, .footer-links a:hover { color: var(--text-primary); }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; font-size: 0.9rem; }
+  @media (min-width: 720px) { .footer-inner { flex-direction: row; align-items: end; } }
+
+  /* Dialogs */
+  .demo-dialog {
+    border: none; padding: 0; background: transparent; width: min(920px, calc(100% - 2rem));
+    max-width: 920px; color: inherit;
+  }
+  .demo-dialog::backdrop { background: rgba(23,23,23,0.35); }
+  .demo-dialog-inner {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-float);
+    overflow: hidden;
+  }
+  .template-dialog-inner { width: 100%; }
+  .demo-dialog-head {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;
+    padding: 1.25rem 1.25rem 0;
+  }
+  .demo-label { margin: 0; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #8A6D1D; }
+  .demo-dialog-head h2 { margin: 0.35rem 0 0; font-size: 1.25rem; letter-spacing: -0.02em; }
+  .demo-dialog-body { padding: 1.25rem; overflow: auto; }
+  .demo-doc {
+    max-width: 720px; margin: 0 auto; background: #fff; border: 1px solid #E6E6E2; box-shadow: var(--shadow-doc);
+    padding: 2rem 1.5rem;
+  }
+  .demo-foot { margin: 0; padding: 0 1.25rem 1.25rem; font-size: 0.8rem; color: var(--text-muted); }
+</style>

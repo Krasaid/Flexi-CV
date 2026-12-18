@@ -1,0 +1,35 @@
+{
+  "nombre": "Ana Sofía Muñoz",
+  "titulo": "Auxiliar de tienda",
+  "ubicacion": "Santa Ana, El Salvador",
+  "correo": "ana.munoz@example.com",
+  "telefono": "+503 7000 0000",
+  "secciones": [
+    {
+      "id": "perfil",
+      "titulo": "Perfil profesional",
+      "lineas": ["Bachiller con experiencia en un negocio familiar. Me interesa un puesto de apoyo en tienda donde pueda atender pedidos y colaborar con el control de inventario."]
+    },
+    {
+      "id": "experiencia",
+      "titulo": "Experiencia laboral",
+      "lineas": ["Apoyo en tienda familiar", "Tienda Las Flores, Santa Ana | Enero de 2025 – Diciembre de 2025"],
+      "logros": ["Registré pedidos en el mostrador.", "Conté las existencias de productos."]
+    },
+    {
+      "id": "educacion",
+      "titulo": "Educación",
+      "lineas": ["Bachillerato Técnico Vocacional", "Instituto Ejemplo, Santa Ana | 2023 – 2025"]
+    },
+    {
+      "id": "proyectos",
+      "titulo": "Proyectos",
+      "lineas": ["Encuesta estudiantil sobre el lago de Güija", "Organicé las respuestas en una hoja de cálculo y preparé un resumen para mi equipo."]
+    },
+    {
+      "id": "habilidades",
+      "titulo": "Habilidades",
+      "lineas": ["Atención al cliente, registro de pedidos y control de existencias."]
+    }
+  ]
+}

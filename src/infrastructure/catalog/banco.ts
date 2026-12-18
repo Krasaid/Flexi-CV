@@ -77,6 +77,12 @@ export const BancoSchema = z
       ids.add(valor);
     }
     banco.perfiles.forEach((p, i) => {
+      if (p.id === 'manual')
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Identificador reservado para respuestas libres',
+          path: ['perfiles', i, 'id'],
+        });
       registrar(p.id, ['perfiles', i, 'id']);
       const opciones = p.preguntas[0].opciones;
       opciones.forEach((o, j) =>
@@ -131,6 +137,13 @@ export type Borrador = { texto: string; confirmada: boolean };
 export function crearBorradores(banco: Banco, datos: unknown): Borrador[] {
   const r = RespuestaSchema.parse(datos);
   const p = banco.perfiles.find((perfilItem) => perfilItem.id === r.perfilId);
+  // La ruta manual admite exclusivamente actividades libres, sin crear un perfil público.
+  if (r.perfilId === 'manual') {
+    return r.actividades.map((a) => {
+      if (a.tipo !== 'otra') throw new Error('Escribí tu propia actividad');
+      return { texto: ensamblar(a.inicio, a.detalle, a.resultado), confirmada: false };
+    });
+  }
   if (!p) throw new Error('Perfil desconocido');
   const pregunta = p.preguntas[0];
   return r.actividades.map((a) => {

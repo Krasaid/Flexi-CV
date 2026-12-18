@@ -6,7 +6,7 @@
     "trailingSlash": false,
     "headers": [
       {
-        "source": "**/*.@(js|css|woff2|woff|ttf|otf|png|jpg|jpeg|webp|avif|svg|ico)",
+        "source": "**/*.@(js|mjs|css|woff2|woff|ttf|otf|png|jpg|jpeg|webp|avif|svg|ico)",
         "headers": [
           {
             "key": "Cache-Control",

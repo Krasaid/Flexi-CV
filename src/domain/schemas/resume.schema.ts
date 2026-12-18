@@ -63,10 +63,14 @@ const urlStringSchema = z
   .optional()
   .default('');
 
+export function isValidEmail(value: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+}
+
 const emailSchema = z
   .string()
   .trim()
-  .refine((value) => value === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), {
+  .refine((value) => value === '' || isValidEmail(value), {
     message: 'Ingresá un correo válido.',
   })
   .optional()
@@ -336,7 +340,7 @@ export const resumeProfileExportSchema = resumeProfileSchema.superRefine((value,
       path: ['personalInfo', 'email'],
       message: 'El correo es obligatorio para exportar.',
     });
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  } else if (!isValidEmail(email)) {
     ctx.addIssue({
       code: 'custom',
       path: ['personalInfo', 'email'],

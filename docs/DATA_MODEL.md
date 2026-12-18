@@ -63,3 +63,22 @@ Permite variar presentación sin duplicar el perfil:
 - `schemaVersion` en perfil (actual: 1).
 - `formatVersion` en backup (actual: 1).
 - Futuras migraciones: transformar payload al cargar/importar antes de validar.
+
+## Borrador del asistente
+
+`assistantDraftSchema` extiende la tabla `assistantDrafts` de `flexicv_db` sin cambiar sus índices. Admite respuestas aún incompletas. Se valida la respuesta completa al generar y el perfil completo al incorporar.
+
+| Datos | Uso |
+|---|---|
+| `id`, `profileId`, `createdAt`, `updatedAt` | Identidad local, perfil propietario y revisión para escrituras concurrentes. |
+| `perfilId`, `version`, `revision` | Perfil del catálogo o ruta manual y versión del banco utilizado. |
+| `actividades` | Opciones por `accionId` o acciones libres con UUID e `inicio`. Cada una conserva su propio `detalle` y `resultado`. |
+| `borradores` | Propuestas con `key`, `original`, `texto`, `confirmada` y `descartada`. Las antiguas sin vínculo no se aplican automáticamente. |
+| `targetSection`, `targetEntryId`, `entry` | Sección, registro existente opcional y campos del alta. Año y mes se conservan como texto mientras se escribe. |
+| `step`, `skills` | Etapa reanudable y selección explícita de habilidades. |
+
+Los valores predeterminados permiten leer el formato anterior. Un alta usa la fábrica de la sección y el identificador del borrador. El año solo es válido, el mes requiere un año y las fechas pueden omitirse. Trabajo y voluntariado admiten ubicación y actividad actual. Proyectos conserva los campos propios de su modelo. Las tres secciones reciben las viñetas en `achievements`. Se preservan descripciones y logros anteriores. El respaldo v1 sigue incluyendo el CV aplicado y excluye las respuestas pendientes.
+
+## Documento visible
+
+La fase 5 utiliza el perfil y la versión existentes. `VisibleResume` es una proyección transitoria sin almacenamiento propio. El [manual de PDF](PDF.md) especifica las claves de `contentOverrides`, la diferencia entre ausencia y arreglo vacío en `selectedItems` y las condiciones para incluir una fotografía. Ni los respaldos ni las tablas de Dexie incluyen el PDF generado.

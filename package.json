@@ -21,7 +21,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "audit:visual": "node scripts/visual-audit.mjs",
+    "test:pdf": "playwright test tests/e2e/pdf.spec.ts --workers=2"
   },
   "dependencies": {
     "@astrojs/react": "^4.2.1",
@@ -29,6 +31,8 @@
     "astro": "^5.7.10",
     "dexie": "^4.0.11",
     "lucide-react": "^0.511.0",
+    "pdfjs-dist": "6.5.438",
+    "pdfmake": "0.3.16",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-hook-form": "^7.56.4",
@@ -44,6 +48,7 @@
     "@testing-library/react": "^16.3.0",
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.20.8",
+    "@types/pdfmake": "0.3.6",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.5",
     "eslint": "^9.27.0",

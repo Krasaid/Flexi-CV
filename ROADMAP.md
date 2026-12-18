@@ -5,9 +5,9 @@
 - [x] Fase 0: Auditoría e integración Banco v2
 - [x] Fase 1: Fundación (Astro/React/TS/Tailwind/calidad/docs)
 - [x] Fase 2: Dominio y persistencia (Zod, Dexie, Zustand, backups)
-- [ ] Fase 3: Landing, onboarding y editor responsive
-- [ ] Fase 4: Asistente guiado integrado al editor
-- [ ] Fase 5: Plantillas Harvard/Minimal + exportación PDF
+- [x] Fase 3 y validación 3.6 — Landing, onboarding y editor responsive
+- [x] Fase 4 — Asistente guiado con Banco v2, borradores, revisión y aplicación local
+- [x] Fase 5 — Plantillas Harvard y Minimal con revisión y descarga PDF
 - [ ] Fase 6: Inspector ATS local (PDF.js)
 - [ ] Fase 7: PWA, accesibilidad, rendimiento, pruebas E2E, lanzamiento
 
