@@ -1,0 +1,76 @@
+/* Base para la interfaz de Flexi CV. Las rutas son relativas a este archivo.
+   Acotá las variables a la interfaz. Conservá los estilos propios del CV. */
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fuentes/dm-sans/DMSans_400Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fuentes/dm-sans/DMSans_700Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("./fuentes/fraunces/Fraunces_400Regular_Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+.fc-ui {
+  --fc-tinta: #123f38;
+  --fc-texto-secundario: #45675d;
+  --fc-accion: #145546;
+  --fc-accion-hover: #0e4237;
+  --fc-menta: #eef7ee;
+  --fc-superficie: #f9fbf7;
+  --fc-papel: #fff;
+  --fc-seleccion: #d8efe5;
+  --fc-borde-seleccion: #26805d;
+  --fc-borde-control: #65897d;
+  --fc-divisor: #d5e2da;
+  --fc-durazno: #ffb687;
+  --fc-error: #992d30;
+  --fc-radio-control: 13px;
+  --fc-radio-panel: 24px;
+  --fc-sombra: 0 14px 36px rgb(32 60 51 / 8%);
+  --fc-interfaz: "DM Sans", system-ui, sans-serif;
+  --fc-enfasis: "Fraunces", Georgia, serif;
+}
+.fc-ui .fc-accion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-block-size: 48px;
+  padding: .75rem 1.35rem;
+  background: var(--fc-accion);
+  color: white;
+  border: 0;
+  border-radius: 999px;
+  font: 700 1rem/1.35 var(--fc-interfaz);
+}
+.fc-ui .fc-accion:hover { background: var(--fc-accion-hover); }
+.fc-ui .fc-enfasis { font: italic 400 1em/1.12 var(--fc-enfasis); }
+.fc-ui .fc-accion:focus-visible, .fc-ui .fc-opcion:focus-within {
+  outline: 3px solid var(--fc-accion);
+  outline-offset: 3px;
+}
+.fc-ui .fc-opcion {
+  display: flex;
+  gap: .75rem;
+  align-items: center;
+  min-block-size: 48px;
+  padding: .75rem 1rem;
+  border: 1px solid var(--fc-borde-control);
+  border-radius: var(--fc-radio-control);
+  color: var(--fc-tinta);
+  background: var(--fc-papel);
+}
+.fc-ui .fc-opcion input { width: 20px; height: 20px; flex: none; accent-color: var(--fc-accion); }
+.fc-ui .fc-opcion:has(input:checked) {
+  background: var(--fc-seleccion);
+  border-color: var(--fc-borde-seleccion);
+}

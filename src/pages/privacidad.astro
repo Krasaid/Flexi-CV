@@ -1,53 +1,89 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import Marca from '@/components/shared/Marca.astro';
+
+const sections = [
+  {
+    title: 'Qué se guarda',
+    text: 'La información que escribís en tu currículum (datos personales, experiencia, educación, habilidades y demás secciones) se guarda localmente en tu navegador mediante IndexedDB. La configuración básica también puede guardarse localmente.',
+  },
+  {
+    title: 'Qué no hacemos',
+    text: 'Flexi CV no requiere cuenta, no pide registro y no envía tu información personal a servidores por defecto. No incluimos herramientas de seguimiento de terceros por defecto.',
+  },
+  {
+    title: 'Respaldos',
+    text: 'Podés exportar un respaldo JSON desde el editor y guardarlo donde vos decidás. Ese archivo contiene la información de tu currículum, así que conviene guardarlo en un lugar seguro.',
+  },
+  {
+    title: 'Eliminar datos',
+    text: 'Podés eliminar el currículum actual o borrar todos los datos locales desde la configuración del editor. También podés borrar los datos del sitio desde la configuración de tu navegador. Si borrás los datos del navegador sin un respaldo, podés perder la información guardada localmente.',
+  },
+  {
+    title: 'Recursos públicos',
+    text: 'La aplicación puede cargar recursos públicos (como el catálogo de preguntas) desde archivos locales incluidos en la app o, si está configurado, desde un almacenamiento público. Estos recursos no contienen tus datos personales.',
+  },
+];
 ---
 
 <BaseLayout
   title="Privacidad | Flexi CV"
   description="Conocé cómo Flexi CV maneja tu información: guardado local, respaldos y control de tus datos."
 >
-  <main id="contenido" style="min-height:100vh; background:var(--background);">
-    <header style="border-bottom:1px solid var(--border); background:rgba(247,247,245,0.9); backdrop-filter:blur(10px);">
-      <div class="container-page" style="min-height:72px; display:flex; align-items:center; justify-content:space-between; gap:1rem;">
-        <a href="/" style="display:inline-flex; align-items:center; gap:0.7rem; font-weight:700; color:var(--text-primary);">
-          <span style="width:36px;height:36px;border-radius:10px;background:#171717;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.8rem;">FC</span>
-          <span>Flexi <span style="color:#A8891F;">CV</span></span>
+  <main id="contenido" class="privacy-page">
+    <header class="privacy-header">
+      <div class="container-page privacy-header-inner">
+        <a href="/" class="privacy-brand" aria-label="Flexi CV inicio">
+          <Marca />
         </a>
-        <a class="btn btn-secondary" href="/crear">Crear mi CV</a>
+        <a class="btn btn-primary" href="/crear">Crear mi CV</a>
       </div>
     </header>
 
-    <section class="container-page" style="padding:3.5rem 0 4rem; max-width:860px;">
-      <p class="section-kicker">Privacidad</p>
-      <h1 style="margin:0.9rem 0 0; font-size:clamp(2rem,5vw,3.2rem); line-height:1.1; letter-spacing:-0.03em;">Tu información te pertenece.</h1>
-      <p style="margin:1.25rem 0 0; color:var(--text-secondary); line-height:1.85; font-size:1rem; max-width:720px;">
+    <article class="container-page privacy-article">
+      <p class="privacy-kicker">Privacidad</p>
+      <h1>Tu información <em>te pertenece.</em></h1>
+      <p class="privacy-lead">
         Flexi CV está diseñado para funcionar con privacidad local por defecto. Esta página describe el comportamiento real de la aplicación en su versión actual.
       </p>
 
-      <div style="margin-top:2rem; display:grid; gap:1rem;">
-        <article class="surface-card" style="padding:1.25rem;">
-          <h2 style="margin:0; font-size:1.05rem;">Qué se guarda</h2>
-          <p style="margin:0.7rem 0 0; color:var(--text-secondary); line-height:1.8;">La información que escribís en tu currículum (datos personales, experiencia, educación, habilidades y demás secciones) se guarda localmente en tu navegador mediante IndexedDB. La configuración básica también puede guardarse localmente.</p>
-        </article>
-        <article class="surface-card" style="padding:1.25rem;">
-          <h2 style="margin:0; font-size:1.05rem;">Qué no hacemos</h2>
-          <p style="margin:0.7rem 0 0; color:var(--text-secondary); line-height:1.8;">Flexi CV no requiere cuenta, no pide registro y no envía tu información personal a servidores por defecto. No incluimos herramientas de seguimiento de terceros por defecto.</p>
-        </article>
-        <article class="surface-card" style="padding:1.25rem;">
-          <h2 style="margin:0; font-size:1.05rem;">Respaldos</h2>
-          <p style="margin:0.7rem 0 0; color:var(--text-secondary); line-height:1.8;">Podés exportar un respaldo JSON desde el editor y guardarlo donde vos decidás. Ese archivo contiene la información de tu currículum, así que conviene guardarlo en un lugar seguro.</p>
-        </article>
-        <article class="surface-card" style="padding:1.25rem;">
-          <h2 style="margin:0; font-size:1.05rem;">Eliminar datos</h2>
-          <p style="margin:0.7rem 0 0; color:var(--text-secondary); line-height:1.8;">Podés eliminar el currículum actual o borrar todos los datos locales desde la configuración del editor. También podés borrar los datos del sitio desde la configuración de tu navegador. Si borrás los datos del navegador sin un respaldo, podés perder la información guardada localmente.</p>
-        </article>
-        <article class="surface-card" style="padding:1.25rem;">
-          <h2 style="margin:0; font-size:1.05rem;">Recursos públicos</h2>
-          <p style="margin:0.7rem 0 0; color:var(--text-secondary); line-height:1.8;">La aplicación puede cargar recursos públicos (como el catálogo de preguntas) desde archivos locales incluidos en la app o, si está configurado, desde un almacenamiento público. Estos recursos no contienen tus datos personales.</p>
-        </article>
+      <div class="privacy-cards">
+        {sections.map((section, index) => (
+          <section class="privacy-card">
+            <span class="privacy-card-num" aria-hidden="true">0{index + 1}</span>
+            <div>
+              <h2>{section.title}</h2>
+              <p>{section.text}</p>
+            </div>
+          </section>
+        ))}
       </div>
 
-      <p style="margin-top:2rem; font-size:0.875rem; color:var(--text-muted);">Última actualización: 17 de diciembre de 2026.</p>
-    </section>
+      <p class="privacy-updated">Última actualización: 19 de diciembre de 2026 (revisión de fase 6.9B).</p>
+      <a class="privacy-back" href="/">Volver al inicio</a>
+    </article>
   </main>
 </BaseLayout>
+
+<style>
+  .privacy-page { min-height: 100vh; background: var(--background); color: var(--text-primary); }
+  .privacy-header { border-bottom: 1px solid var(--border); background: rgb(245 247 243 / 92%); backdrop-filter: blur(10px); }
+  .privacy-header-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .privacy-brand { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; font-weight: 700; color: var(--text-primary); }
+  .privacy-article { max-width: 900px; padding: 3.25rem 0 4.5rem; }
+  .privacy-kicker { margin: 0 0 0.7rem; color: var(--primary); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase; }
+  .privacy-article h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 3.8rem); line-height: 1.03; letter-spacing: -0.045em; text-wrap: balance; }
+  .privacy-article h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  .privacy-lead { margin: 1.25rem 0 0; max-width: 65ch; color: var(--text-secondary); line-height: 1.75; font-size: 1rem; }
+  .privacy-cards { margin-top: 2.25rem; display: grid; gap: 0.85rem; }
+  .privacy-card { display: flex; gap: 1rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: 18px; background: var(--surface); box-shadow: 0 6px 18px rgb(18 63 56 / 4%); }
+  .privacy-card-num { flex: none; color: var(--primary); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.06em; padding-top: 0.2rem; }
+  .privacy-card h2 { margin: 0; font-size: 1.05rem; letter-spacing: -0.02em; }
+  .privacy-card p { margin: 0.55rem 0 0; color: var(--text-secondary); line-height: 1.7; font-size: 0.94rem; }
+  .privacy-updated { margin: 2rem 0 0; color: var(--text-muted); font-size: 0.85rem; }
+  .privacy-back { display: inline-flex; align-items: center; min-height: 44px; margin-top: 0.75rem; color: var(--primary); font-size: 0.9rem; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  @media (min-width: 720px) {
+    .privacy-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .privacy-card:first-child { grid-column: 1 / -1; }
+  }
+</style>

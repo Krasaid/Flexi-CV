@@ -1,0 +1,24 @@
+---
+interface Props {
+  compacta?: boolean
+  fondoOscuro?: boolean
+}
+const { compacta = false, fondoOscuro = false } = Astro.props
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/')
+const archivo = compacta ? 'simbolo' : fondoOscuro ? 'flexicv-nav-claro' : 'flexicv-nav'
+---
+<img
+  src={base + 'brand/' + archivo + '.svg'}
+  alt="Flexi CV"
+  width={compacta ? 40 : 136}
+  height={40}
+  class:list={['marca-flexicv', { compacta }]}
+/>
+<style>
+  .marca-flexicv { display: block; width: 136px; height: auto; max-width: 100%; }
+  .marca-flexicv.compacta { width: 40px; }
+  @media (max-width: 420px) {
+    .marca-flexicv { width: 119px; }
+    .marca-flexicv.compacta { width: 36px; }
+  }
+</style>

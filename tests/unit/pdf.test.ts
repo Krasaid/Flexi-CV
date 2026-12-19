@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { createHash } from 'node:crypto';
+import { sha256HexBytes } from '@/utils/sha256';
 import {
   createDefaultResumeBundle,
   createProject,
@@ -129,6 +131,31 @@ describe('contenido compartido y exportación', () => {
       expect(content).toContain('• Texto propio.');
       expect(content).not.toMatch(/"table"|"columns"|"unbreakable"|"image"/);
       expect(doc.defaultStyle?.fontSize).toBeGreaterThanOrEqual(10.5);
+    }
+  });
+});
+
+describe('SHA-256 sin crypto.subtle', () => {
+  const oracle = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('coincide con node:crypto para vacío, abc, UTF-8 con eñes y tildes y tamaños límite', async () => {
+    vi.stubGlobal('crypto', undefined);
+    const encoder = new TextEncoder();
+    const cases = [
+      new Uint8Array(),
+      encoder.encode('abc'),
+      encoder.encode('ñandú áéíóú Ñ — ñ'),
+      ...[55, 56, 63, 64, 65].map((length) =>
+        Uint8Array.from({ length }, (_, index) => (index * 37 + 11) % 256),
+      ),
+    ];
+    for (const bytes of cases) {
+      const expected = oracle(bytes);
+      expect(await sha256HexBytes(bytes)).toBe(expected);
     }
   });
 });

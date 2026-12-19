@@ -40,7 +40,7 @@ export async function exportProfileBackup(profileId: string): Promise<BackupPayl
       kind: 'photo' as const,
       mimeType: asset.mimeType,
       fileName: asset.fileName,
-      dataUrl: await blobToDataUrl(asset.blob),
+      dataUrl: await blobToDataUrl(asset.blob, asset.mimeType),
       createdAt: asset.createdAt,
       updatedAt: asset.updatedAt,
     })),
@@ -58,6 +58,218 @@ export async function exportProfileBackup(profileId: string): Promise<BackupPayl
   };
 
   return backupPayloadSchema.parse(payload);
+}
+
+export function exportMemoryBackup(
+  profile: BackupPayload['profile'],
+  version: BackupPayload['versions'][number],
+  settings: BackupPayload['settings'],
+): BackupPayload {
+  const { photoId: _omittedPhotoId, ...personalInfoWithoutPhoto } = profile.personalInfo;
+  const exportedProfile: BackupPayload['profile'] = {
+    ...profile,
+    personalInfo: personalInfoWithoutPhoto,
+  };
+  const exportedVersion: BackupPayload['versions'][number] = {
+    ...version,
+    appearance: {
+      ...version.appearance,
+      showPhoto: false,
+    },
+  };
+
+  const payload = {
+    format: 'flexicv-backup' as const,
+    formatVersion: BACKUP_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    appVersion: APP_VERSION,
+    profile: exportedProfile,
+    versions: [exportedVersion],
+    settings,
+    assets: [],
+  };
+
+  return backupPayloadSchema.parse(payload);
+}
+
+export interface BackupImportInspection {
+  hadOrphanPhoto: boolean;
+  existingProfileExists: boolean;
+  existingProfileName: string | null;
+  existingVersionCount: number;
+  existingAssetCount: number;
+  lostVersionCount: number;
+  lostVersionNames: string[];
+  lostAssetCount: number;
+  lostDraftCount: number;
+}
+
+export function normalizeBackupForImport(payload: BackupPayload): {
+  payload: BackupPayload;
+  hadOrphanPhoto: boolean;
+} {
+  const parsed = backupPayloadSchema.parse(payload);
+  const photoId = parsed.profile.personalInfo.photoId;
+  const hasMatchingPhoto =
+    typeof photoId === 'string' &&
+    photoId.length > 0 &&
+    parsed.assets.some(
+      (asset) =>
+        asset.id === photoId &&
+        asset.profileId === parsed.profile.id &&
+        asset.kind === 'photo',
+    );
+
+  if (!photoId || hasMatchingPhoto) {
+    return { payload: parsed, hadOrphanPhoto: false };
+  }
+
+  const { photoId: _omittedPhotoId, ...personalInfoWithoutPhoto } = parsed.profile.personalInfo;
+  const normalized: BackupPayload = {
+    ...parsed,
+    profile: {
+      ...parsed.profile,
+      personalInfo: personalInfoWithoutPhoto,
+    },
+    versions: parsed.versions.map((version) => ({
+      ...version,
+      appearance: {
+        ...version.appearance,
+        showPhoto: false,
+      },
+    })),
+  };
+
+  return { payload: normalized, hadOrphanPhoto: true };
+}
+
+function profileDisplayName(profile: BackupPayload['profile']): string {
+  const name = [profile.personalInfo.firstName, profile.personalInfo.lastName]
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(' ');
+  return name || 'Currículum sin nombre';
+}
+
+export async function inspectBackupImport(
+  payload: BackupPayload,
+): Promise<BackupImportInspection> {
+  const { payload: parsed, hadOrphanPhoto } = normalizeBackupForImport(payload);
+  const profileId = parsed.profile.id;
+
+  try {
+    const existingProfile = await db.profiles.get(profileId);
+    if (!existingProfile) {
+      return {
+        hadOrphanPhoto,
+        existingProfileExists: false,
+        existingProfileName: null,
+        existingVersionCount: 0,
+        existingAssetCount: 0,
+        lostVersionCount: 0,
+        lostVersionNames: [],
+        lostAssetCount: 0,
+        lostDraftCount: 0,
+      };
+    }
+
+    const [existingVersions, existingAssets, lostDraftCount] = await Promise.all([
+      db.resumeVersions.where('profileId').equals(profileId).toArray(),
+      db.assets.where('profileId').equals(profileId).toArray(),
+      db.assistantDrafts.where('profileId').equals(profileId).count(),
+    ]);
+
+    const incomingVersionIds = new Set(parsed.versions.map((v) => v.id));
+    const lostVersions = existingVersions.filter((v) => !incomingVersionIds.has(v.id));
+    const incomingAssetIds = new Set(
+      parsed.assets
+        .filter((a) => a.profileId === profileId && a.kind === 'photo')
+        .map((a) => a.id),
+    );
+    const lostAssets = existingAssets.filter((a) => !incomingAssetIds.has(a.id));
+
+    return {
+      hadOrphanPhoto,
+      existingProfileExists: true,
+      existingProfileName: profileDisplayName(existingProfile),
+      existingVersionCount: existingVersions.length,
+      existingAssetCount: existingAssets.length,
+      lostVersionCount: lostVersions.length,
+      lostVersionNames: lostVersions.map((v) => v.name).filter(Boolean),
+      lostAssetCount: lostAssets.length,
+      lostDraftCount,
+    };
+  } catch {
+    return {
+      hadOrphanPhoto,
+      existingProfileExists: false,
+      existingProfileName: null,
+      existingVersionCount: 0,
+      existingAssetCount: 0,
+      lostVersionCount: 0,
+      lostVersionNames: [],
+      lostAssetCount: 0,
+      lostDraftCount: 0,
+    };
+  }
+}
+
+export function formatImportConfirmationMessage(
+  payload: BackupPayload,
+  inspection: BackupImportInspection,
+): string {
+  const targetName = profileDisplayName(payload.profile);
+  const parts: string[] = [`Vas a importar «${targetName}».`];
+
+  if (inspection.hadOrphanPhoto) {
+    parts.push(
+      'Este archivo referencia una fotografía que no viene incluida; si continuás, se recuperará el texto del currículum sin foto.',
+    );
+  }
+
+  if (inspection.existingProfileExists) {
+    const losses: string[] = [];
+    if (inspection.lostAssetCount > 0) {
+      losses.push(
+        inspection.lostAssetCount === 1
+          ? 'la fotografía guardada'
+          : `${inspection.lostAssetCount} fotografías guardadas`,
+      );
+    }
+    if (inspection.lostVersionCount > 0) {
+      const names = inspection.lostVersionNames.slice(0, 3).join(', ');
+      losses.push(
+        inspection.lostVersionCount === 1
+          ? `1 versión adicional (${names || 'sin nombre'})`
+          : `${inspection.lostVersionCount} versiones adicionales${names ? ` (${names})` : ''}`,
+      );
+    }
+    if (inspection.lostDraftCount > 0) {
+      losses.push(
+        inspection.lostDraftCount === 1
+          ? '1 borrador del asistente'
+          : `${inspection.lostDraftCount} borradores del asistente`,
+      );
+    }
+
+    const existingLabel = inspection.existingProfileName || targetName;
+    if (losses.length > 0) {
+      parts.push(
+        `Ya existe una copia completa guardada (${existingLabel}) con el mismo identificador. Si sustituís este perfil por el respaldo, se perderá: ${losses.join(', ')}.`,
+      );
+    } else {
+      parts.push(
+        `Ya existe un perfil guardado con este identificador (${existingLabel}) y se reemplazará su información local.`,
+      );
+    }
+  } else {
+    parts.push(
+      'Si ya existe un perfil con el mismo identificador, se reemplazará su información local.',
+    );
+  }
+
+  parts.push('¿Querés continuar?');
+  return parts.join(' ');
 }
 
 export function serializeBackup(payload: BackupPayload): string {
@@ -112,7 +324,19 @@ export async function parseBackupFile(file: File): Promise<BackupPayload> {
 }
 
 export async function importBackup(payload: BackupPayload): Promise<void> {
-  const parsed = backupPayloadSchema.parse(payload);
+  const { payload: parsed } = normalizeBackupForImport(payload);
+  const assets = await Promise.all(
+    parsed.assets.map(async (asset) => ({
+      id: asset.id,
+      profileId: asset.profileId,
+      kind: 'photo' as const,
+      mimeType: asset.mimeType,
+      fileName: asset.fileName,
+      blob: await dataUrlToBlob(asset.dataUrl),
+      createdAt: asset.createdAt,
+      updatedAt: asset.updatedAt,
+    })),
+  );
 
   await db.transaction(
     'rw',
@@ -132,18 +356,8 @@ export async function importBackup(payload: BackupPayload): Promise<void> {
       if (parsed.settings) {
         await db.settings.put({ ...parsed.settings, id: 'app' });
       }
-      for (const asset of parsed.assets) {
-        const blob = await dataUrlToBlob(asset.dataUrl);
-        await db.assets.put({
-          id: asset.id,
-          profileId: asset.profileId,
-          kind: 'photo',
-          mimeType: asset.mimeType,
-          fileName: asset.fileName,
-          blob,
-          createdAt: asset.createdAt,
-          updatedAt: asset.updatedAt,
-        });
+      for (const asset of assets) {
+        await db.assets.put(asset);
       }
     },
   );

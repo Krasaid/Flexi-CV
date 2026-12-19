@@ -1,15 +1,15 @@
 .as-dialog {
   color: var(--text-primary);
-  background: #fcfcfa;
-  border: 1px solid #e9e7e1;
-  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
   padding: 0;
   margin: auto;
   width: min(740px, 94vw);
   height: min(810px, calc(var(--as-height, 100dvh) - 3rem));
   max-height: none;
   max-width: none;
-  box-shadow: 0 20px 64px #17171426;
+  box-shadow: var(--shadow-float);
   line-height: 1.5;
   font-size: 0.94rem;
   overflow-wrap: anywhere;
@@ -21,12 +21,12 @@
   overflow: hidden;
 }
 .as-dialog::backdrop {
-  background: #17171461;
-  backdrop-filter: blur(2px);
+  background: rgb(18 63 56 / 45%);
+  backdrop-filter: blur(3px);
 }
 .as-dialog header,
 .as-dialog footer {
-  background: white;
+  background: var(--surface);
   flex: none;
   padding: 0.65rem var(--pad);
   border-bottom: 1px solid var(--border);
@@ -44,7 +44,7 @@
 }
 .as-dialog header svg,
 .as-option svg {
-  color: #896b17;
+  color: var(--primary);
   flex: none;
 }
 .as-progress {
@@ -59,13 +59,13 @@
   height: 5px;
   border-radius: 8px;
   overflow: hidden;
-  accent-color: #bd9827;
+  accent-color: var(--primary);
 }
 .as-progress progress::-webkit-progress-bar {
-  background: #eeede8;
+  background: var(--mint-strong);
 }
 .as-progress progress::-webkit-progress-value {
-  background: #c8a131;
+  background: var(--primary);
 }
 .as-dialog .as-body {
   overflow: auto;
@@ -77,7 +77,7 @@
   scroll-padding: 1rem;
 }
 .as-dialog h2 {
-  font-weight: 650;
+  font-weight: 700;
   font-size: clamp(1.3rem, 4vw, 1.7rem);
   line-height: 1.23;
   letter-spacing: -0.03em;
@@ -85,7 +85,7 @@
 }
 .as-dialog h3 {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   margin: 0;
 }
 .as-dialog p {
@@ -95,7 +95,7 @@
 }
 .as-dialog small {
   display: block;
-  color: #635f55;
+  color: var(--text-muted);
   line-height: 1.5;
   font-size: 0.82rem;
   margin: 0.25rem 0;
@@ -131,16 +131,16 @@
 }
 .as-dialog .as-link {
   font-size: 0.86rem;
-  font-weight: 550;
+  font-weight: 700;
   border-radius: 9px;
   padding: 0.55rem;
-  color: #57471b;
+  color: var(--primary);
   justify-self: start;
 }
 .as-dialog .as-link:hover,
 .as-dialog .as-icon:hover,
 .as-dialog .as-option:hover {
-  background: #f4f2ea;
+  background: var(--mint);
 }
 .as-dialog .as-icon {
   width: 44px;
@@ -170,7 +170,7 @@
 }
 .as-dialog .as-option,
 .as-card {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 1rem;
@@ -186,19 +186,19 @@
   font-weight: 500;
 }
 .as-dialog .as-option strong {
-  font-weight: 600;
+  font-weight: 700;
 }
 .as-dialog .as-option small {
   font-weight: 400;
 }
 .as-dialog .as-option[aria-pressed='true'],
 .as-dialog .as-option:has(:checked) {
-  background: #fcf7e8;
-  border-color: #c7a849;
-  box-shadow: inset 0 0 0 1px #e9d48e;
+  background: var(--mint-strong);
+  border-color: var(--selection-border);
+  box-shadow: inset 0 0 0 1px var(--selection-border);
 }
 .as-option input {
-  accent-color: #171717;
+  accent-color: var(--primary);
   width: 19px;
   height: 19px;
   flex: none;
@@ -206,7 +206,7 @@
 .as-dialog label,
 .as-dialog legend {
   display: block;
-  font-weight: 550;
+  font-weight: 600;
   font-size: 0.9rem;
 }
 .as-dialog .field-input {
@@ -223,18 +223,19 @@
 }
 .as-dialog .as-quote {
   margin: 0.85rem 0;
-  background: #faf7ed;
-  border-radius: 10px;
+  background: var(--mint);
+  border: 1px solid var(--border);
+  border-radius: 12px;
   padding: 0.85rem 1rem;
-  color: #3f381f;
+  color: var(--text-primary);
 }
 .as-dialog summary {
   cursor: pointer;
   min-height: 44px;
   padding: 0.6rem 0;
-  color: #6b5614;
+  color: var(--primary);
   font-size: 0.85rem;
-  font-weight: 550;
+  font-weight: 700;
 }
 .as-actions {
   flex-wrap: wrap;
@@ -242,14 +243,15 @@
 }
 .as-status {
   font-size: 0.77rem;
-  background: #f3f2ee;
+  background: var(--mint);
   padding: 0.25rem 0.6rem;
   border-radius: 30px;
-  font-weight: 550;
+  font-weight: 700;
+  color: var(--primary);
 }
 .as-card[data-status='Confirmada'] .as-status {
-  background: #ebf5eb;
-  color: #246338;
+  background: var(--mint-strong);
+  color: var(--primary);
 }
 .as-dialog ul {
   list-style: disc;
@@ -259,8 +261,8 @@
   margin-top: 0.5rem;
 }
 .as-dialog .as-error {
-  background: #fff2f0;
-  color: #913316;
+  background: #FAF0F0;
+  color: var(--danger);
   padding: 0.6rem var(--pad);
   margin: 0;
   font-size: 0.85rem;

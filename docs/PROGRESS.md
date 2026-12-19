@@ -2,7 +2,91 @@
 
 ## Estado actual
 
-Fase 6 (inspector ATS) implementada y verificada. Ver el [manual de PDF](PDF.md), el [asistente](ASSISTANT.md), las [pruebas](TESTING.md) y el [inspector ATS](ATS.md).
+Fase 6.9B (preparación para producción en Firebase Hosting, sin despliegue) ejecutada. Ver [PRODUCTION.md](PRODUCTION.md). La fase 6.9A (rescate de respaldo parcial) queda verificada por código/pruebas y por el control `verificar-rescate.mjs` (6.8 falla como esperado; evidencia 6.9A pasa para chromium/firefox/webkit).
+
+## Fase 6.9B — Preparación para producción (sin despliegue)
+
+**Completado (2026-12-19)**
+- Auditoría de dependencias (`npm audit` / `--omit=dev`): 11 vulnerabilidades transitivas (toolchain Astro/Vitest), sin fix compatible sin salto mayor; se documentó impacto real (sitio estático, sin SSR). Actualización compatible aplicada: `react-hook-form` 7.93.0→7.94.0. Se revirtió prueba de bump de `@playwright/test` (requería binario no presente). Sin `--force`.
+- Privacidad verificada: sin envío de datos del CV; fetches solo a assets locales y catálogo público opcional (config de build, sin credenciales/datos personales). Política actualizada (fecha de revisión 19/12/2026).
+- `firebase.json`: `dist` público, sin rewrite SPA, `cleanUrls`, MIME explícito para `.mjs`, caché immutable para assets versionados, no-cache para HTML/manifest, cabeceras de seguridad compatibles con PDF.js/workers/blob. Probado con emulador de Hosting (200 /, 200 /crear, 404 ruta inexistente, mjs `text/javascript`).
+- Rendimiento: landing ~102.8 KB gzip inicial (bajo 300 KB). PDF.js/pdfmake siguen bajo demanda.
+- Integridad: detectadas eliminaciones tracked de `resources/FlexiCV-Banco-v2/` (runtime usa copia integrada) y activos públicos sin seguimiento; `dist` limpio. Sin cambios de identidad visual.
+- Validación: `check`/`lint`/`test` (102) / `build` OK. E2E Chromium 54 passed (2 fallos son lanzamientos firefox/webkit por binario/deps del host; Firefox pasa con `PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers`; WebKit bloqueado por dependencias de sistema). Auditoría visual ejecutada (ver reporte).
+
+**Pendiente/decisión**
+- Definir restauración/versionado de `resources/FlexiCV-Banco-v2/` y seguimiento de assets públicos.
+- Planificar salto mayor Astro/Vitest en fase separada.
+
+## Fase 6.7 — Depuración de visor PDF, inspector ATS y recorridos reales
+
+### Verificación independiente del 18 de diciembre de 2026
+
+**Incidente P0 con causa original sin confirmar.** Las capturas históricas llamadas «antes» ya muestran lectura correcta. Falta la primera excepción del entorno afectado. En `HEAD` el visor verificaba el MIME. La validación actual del cuerpo del worker está en `PdfReview.tsx`. Las variantes legacy y la huella alternativa ya estaban en el árbol al comenzar esta verificación.
+
+- El worker con respuesta HTML ya no produce «0 de 0», un hallazgo ni once filas sin evaluar. Se libera la tarea de extracción independiente y su API se carga bajo demanda. La descarga se conserva al fallar el visor. En Chromium y Firefox se recuperó el mismo archivo sin navegar.
+- Se corrigieron la exportación durante el autoguardado, el alta parcial cuando falla la versión inicial, la visibilidad móvil del estado temporal y el año que se agregaba al elegir solo un mes. Los dos respaldos de prueba recuperaron los datos exactos tras importar y recargar en contextos limpios.
+- Pasaron `check`, `lint`, 98 pruebas de Vitest, el build estático de cuatro rutas y 52 E2E de Chromium sin reintentos. Incluyen 28 casos de `pdf.spec.ts` y las pruebas ATS. La auditoría produjo 183 capturas en 11 tamaños sin hallazgos ni fallos de recursos. Las comprobaciones específicas de PDF y ATS están en Playwright.
+- El paquete `test-results/FlexiCV-Estabilidad-6.7.zip` reúne el informe, la matriz U01–U12, los resultados y las evidencias sintéticas. Se conserva la carpeta anterior `test-results/estabilidad/`.
+
+### Antecedentes de la implementación inicial
+
+- Se incorporaron PDF.js legacy y el respaldo de SHA-256 en `src/utils/sha256.ts` para entornos sin `crypto.subtle`. La atribución del incidente a una expresión regular que rechazaba la licencia no se pudo corroborar.
+- Hallazgo P1 de U10 corregido: si IndexedDB falla al crear el currículum, el store conserva el perfil en memoria (sesión temporal), el editor muestra «Sesión temporal» sin declarar guardado falso y «Exportar respaldo» genera el JSON desde memoria.
+- Prueba de regresión en `tests/integration/persistence.test.ts`; patrón de la prueba E2E de PDF actualizado al nombre real del módulo legacy (`pdf.<hash>.mjs`).
+- Evidencias antes/después e informe de hallazgos por severidad en `test-results/estabilidad/` (`INFORME.md`, `antes-*.png`, `despues/`).
+
+**Archivos modificados**
+- `src/domain/services/pdf-extractor.ts`, `src/features/pdf/PdfReview.tsx`, `src/utils/sha256.ts` (nuevo), `src/stores/resume-store.ts`, `src/features/editor/EditorApp.tsx`, `src/infrastructure/storage/backup-service.ts`.
+- `tests/e2e/pdf.spec.ts`, `tests/integration/persistence.test.ts`, `docs/PROGRESS.md`.
+
+**Resultados informados antes de la verificación independiente**
+- `npm run check`: 0 errores.
+- `npm run lint`: sin errores.
+- `npm run build`: correcto.
+- `npm run test`: 96/96.
+- `npm run test:e2e`: 42/42.
+
+## Fase 6.6 — Consolidación de identidad visual
+
+**Completado**
+- Recursos copiados desde `resources/FlexiCV-Identidad-Web/public/` a `public/`: `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `brand/` (`simbolo.svg`, `flexicv.svg`, `flexicv-nav.svg`, `flexicv-nav-claro.svg`, `flexicv-con-lema.svg`, `documento.svg`, `flexicv-social.png`) e `icons/` (`favicon-16.png`, `favicon-32.png`, `favicon-48.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`).
+- Componentes de integración `src/components/shared/Iconos.astro` y `src/components/shared/Marca.astro` usados en `BaseLayout.astro` y en las páginas Astro; `theme-color` actualizado a `#EEF7EE` y manifest con los tres iconos nuevos (`any` 192/512 y `maskable` 512).
+- Metadatos sociales en `BaseLayout.astro`: Open Graph y Twitter Card con `og:image` `brand/flexicv-social.png` (1200×630) resuelta con `Astro.site`, más URL canónica y descripción.
+- Navegación con marca sin lema en portada (cabecera y pie), privacidad, onboarding y editor; en el editor se reemplazó la inicial «F» por `brand/simbolo.svg` a 36×36; se eliminaron las iniciales y estilos asociados. Los enlaces conservan su `aria-label` y las imágenes llevan `alt=""` para no duplicar el nombre accesible.
+- No se modificó la exportación ni las plantillas del currículum: no se agregaron logotipos ni marcas de agua al PDF (la prueba E2E de PDF sigue verificando que el texto exportado no contenga «Nexbytes» ni «Flexi CV»).
+- Capturas antes/después en `test-results/identidad/antes/` y `test-results/identidad/despues/` (portada, onboarding, editor y privacidad a 390×844 y 1440×900; además `favicon-claro.png` y `favicon-oscuro.png`).
+
+**Archivos modificados**
+- `src/layouts/BaseLayout.astro`, `src/pages/index.astro`, `src/pages/privacidad.astro`, `src/features/onboarding/OnboardingApp.tsx`, `src/features/editor/EditorApp.tsx`.
+- `public/favicon.svg`, `public/manifest.webmanifest`; nuevos recursos en `public/brand/`, `public/icons/`, `public/favicon.ico` y `public/apple-touch-icon.png`. Los SVG horizontales `public/brand/flexicv.svg` y `public/brand/flexicv-con-lema.svg` incorporan `max-width:100%;height:auto` para renderizarse completos sin desbordar en pantallas de 1000 px.
+- Nuevos `src/components/shared/Iconos.astro` y `src/components/shared/Marca.astro`.
+- Documentación: `docs/PROGRESS.md` y `docs/UI_AUDIT.md`.
+
+**Validación**
+- `npm run check`: 0 errores, 0 advertencias, 0 sugerencias.
+- `npm run lint`: sin errores.
+- Vitest: 95/95. E2E: 41/41. PDF: 18/18. `npm run build`: 4 páginas estáticas.
+- `npm run audit:visual`: 183 capturas, 0 hallazgos, 0 fallos de recursos.
+- Medición en navegador a 390 y 1440 px: sin desborde horizontal, imágenes de marca cargadas y enlaces de marca con área táctil de 44 px o más; favicon legible sobre fondo claro y oscuro.
+
+## Fase 6.5 — Rediseño visual Guía Cercana
+
+**Completado**
+- Sistema visual y tipografías: paleta verde tinta `#145546`, verde menta `#EEF7EE`/`#D8EFE5`, acento durazno `#FFB687`, radios ampliados y sombras suaves; fuentes locales DM Sans (400/700) y Fraunces itálica, preloader y licencias OFL en `public/licenses/` (se eliminó la dependencia de Google Fonts).
+- Portada (`src/pages/index.astro`): hero Guía Cercana con demostración interactiva sin React (casillas, tarea personalizada y frase generada localmente), menú móvil, secciones de beneficios, pasos, plantillas ampliables, privacidad, FAQ y CTA final.
+- Onboarding (`OnboardingApp.tsx`): layout a dos columnas, barra de progreso, tarjetas de objetivo con selección accesible y estado guardado con la misma piel.
+- Editor (`EditorApp.tsx`): navegación lateral verde, barra móvil, botones pill, visor con fondo menta y progreso con token primario; se preservan guardado, zoom, asistente y PDF.
+- Asistente y PDF: `wizard.css`, `entry.css` y `pdf.css` adaptados a los tokens (diálogos redondeados, estados de éxito/problema/sugerencia en verde, rojo y durazno) sin cambios de comportamiento.
+- Privacidad (`privacidad.astro`) reescrita con la misma identidad visual y tarjetas numeradas.
+- Accesibilidad y rendimiento: portada de 9,1 KB gzip en JS/CSS referenciados, fuentes locales verificadas con `document.fonts`, objetivos táctiles ≥44 px y `prefers-reduced-motion` respetado.
+- Auditoría visual rectificada el 18 de diciembre de 2026: la corrida previa había dejado 57 hallazgos automáticos (32 desbordes decorativos de `sol.svg`/`fondo.svg` y 17 `legend.sr-only` clasificados como falsos positivos con mediciones, más 7 mediciones del enlace «Nexbytes» del pie de 55×17 px). Se corrigió el área táctil del enlace a 44 px, se ajustó el auditor para no marcar desbordes decorativos ni `sr-only` y la corrida final quedó en 183 capturas, 0 hallazgos y 0 fallos de recursos.
+- Pruebas y auditoría ejecutadas sobre el resultado final: Vitest 95/95, E2E 41/41 (incluye la nueva regresión del área táctil del pie), PDF 18/18, `npm run check`, `npm run lint`, `npm run build` y `npm run audit:visual` con 0 hallazgos.
+- Capturas comparativas antes/después en `test-results/ux-6.5/` (10 por estado: portada, onboarding, editor, asistente y PDF en escritorio y móvil) y paquete final `test-results/FlexiCV-UX-Review-V1.tar.gz`.
+
+**Decisiones**
+- La demo de portada se mantiene en HTML/TypeScript plano (sin React) para no cargar el editor en la portada.
+- Se conservaron los nombres accesibles usados por las pruebas E2E existentes; solo cambió el CTA de la portada y se actualizó `tests/e2e/smoke.spec.ts`.
 
 ## Fase 0 — Auditoría inicial
 
@@ -150,3 +234,13 @@ Se implementó el inspector ATS local descrito en [ATS.md](ATS.md): `src/domain/
 La verificación integral usó los cinco PDF de control externos de `tests/fixtures/FlexiCV-ATS-Control/`: el verificador independiente dio 5/5 y la suite de integración ejecutó los casos A–E contra el extractor y el motor de producción (A sin hallazgos, B texto faltante, C correo truncado, D orden de secciones con excepción deliberada y E viñeta duplicada). El E2E del revisor contrasta el SHA-256 de la descarga con el archivo guardado. Pasaron `check`, `lint`, 95 pruebas de Vitest, 38 E2E (16 del PDF) y la auditoría visual con 183 capturas y 0 hallazgos. Las evidencias están en `test-results/ats-review/` y en el paquete `test-results/FlexiCV-ATS-Review-V1.tar.gz`.
 
 Quedan para fases siguientes: PWA/lanzamiento y las ampliaciones listadas en ATS.md.
+
+## Fase 6.8 — Cierre de compatibilidad B2
+
+Auditoría externa del paquete B2 (`resources/FlexiCV-6.8-Cierre/REVISION.md`) y cierre focalizado (`OPENCODE.md`). ZIP original de B2 conservado (`test-results/FlexiCV-Compatibilidad-6.8.zip`); carpeta de entrega nueva `test-results/FlexiCV-6.8-Cierre/` con informe (`INFORME.md`), matriz (`MATRIZ.txt`), manifiesto (`SHA256SUMS`), evidencias y pruebas reproducibles (`pruebas/*.ts`). ZIP nuevo verificado: `test-results/FlexiCV-Compatibilidad-6.8-Cierre.zip`.
+
+- **Guardado en móviles**: confirmado visible a 320/390/420/421 px en Chromium, Firefox y WebKit (corrección de `EditorApp.tsx` de B1 verificada sobre el build; `tests/e2e/b2.spec.ts`).
+- **Hallazgo ATS**: la atribución de B2 era errónea. Es la regla legítima `registro-incompleto` (falta puesto en Experiencia laboral), no una sugerencia editorial; motor y UI coinciden. Completar el cargo elimina el hallazgo y el reanálisis coincide con el PDF descargado. Regla conservada; informe corregido.
+- **Recuperación WebKit**: causa raíz era ejecutar como worker la respuesta HTML 200 del worker real. Corregido en `src/domain/services/pdf-extractor.ts` (`loadPdfWorker` valida respuesta, cachea Blob y publica Blob URL) y `src/features/pdf/PdfReview.tsx`. Recuperación verificada sin excepciones en los tres motores, con huella de descarga igual al visor y a la versión vigente.
+- **Respaldos**: verificado con dos versiones y foto sintética (exportar, importar en contexto limpio, recargar, asociaciones y sin duplicados), rescate por `QuotaExceededError` (aviso claro, detalle técnico plegado, incluye última edición, omite fotos y versiones adicionales, registrado expresamente) e importación cancelada conserva el original. Bug real corregido en `src/infrastructure/storage/backup-service.ts`: la conversión del `dataUrl` dentro de la transacción Dexie invalidaba toda importación con foto; ahora se prepara antes de la transacción.
+- **Verificación sobre el código definitivo**: check 0/0/0, lint limpio, 98/98 Vitest, build completo, 55/55 E2E, audit:visual 183 capturas y 0 hallazgos, verificador oficial 6/6 filas APROBADAS (1 hallazgo ATS informativo por fila).

@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 
 test('landing carga y navega a crear', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Tu próximo empleo/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Empecemos por lo que/i })).toBeVisible();
 
-  // Hay dos CTAs con el mismo nombre (hero y CTA final); seleccionamos el del hero.
-  await page.locator('.hero-actions').getByRole('link', { name: 'Crear mi currículum' }).click();
+  // Hay dos CTAs hacia /crear; usamos el del hero.
+  await page.locator('.hero-actions').getByRole('link', { name: /Empezar con la guía/i }).click();
   await expect(page).toHaveURL(/\/crear\/?$/);
   await expect(page.getByRole('heading', { name: /Empecemos por conocerte/i })).toBeVisible();
 });
@@ -30,6 +30,13 @@ test('crear permite iniciar editor y persistir datos', async ({ page }) => {
   const saveStatus = page.getByRole('banner').getByText('Guardado en este dispositivo', { exact: false });
   await expect(saveStatus).toBeVisible({ timeout: 5000 });
 
+  await page.getByRole('link', { name: 'Ir al inicio de Flexi CV' }).click();
+  await page.locator('.hero-actions').getByRole('link', { name: /Empezar con la guía/i }).click();
+  await page.getByRole('button', { name: 'Continuar mi currículum' }).click();
+  await expect(nombres).toHaveValue('Ana');
+  await page.locator('.ed-sidebar').getByText('Educación').click();
+  await expect(main.getByRole('heading', {name:'Educación',level:1})).toBeVisible();
+  await expect(saveStatus).toBeVisible();
   await page.reload();
   await expect(saveStatus).toBeVisible();
 
@@ -65,4 +72,14 @@ test('landing no carga chunks del editor', async ({ page }) => {
     u.includes('EditorApp') || u.includes('AssistantWizard') || u.includes('backup-service') || u.includes('OnboardingApp'),
   );
   expect(editorChunks).toEqual([]);
+});
+
+test('enlace Nexbytes del pie tiene área táctil de 44 px en móvil', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const link = page.locator('.footer-brand p a', { hasText: 'Nexbytes' });
+  const box = await link.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box!.height).toBeGreaterThanOrEqual(44);
+  expect(box!.width).toBeGreaterThanOrEqual(44);
 });

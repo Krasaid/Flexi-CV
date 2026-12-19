@@ -237,6 +237,25 @@ function measurePage(isMobile) {
     // El enlace de salto se comprueba al recibir foco en las pruebas E2E.
     if (el.matches('.skip-link:not(:focus)') && r.right < 0) continue;
     const scrolls = el.scrollWidth > el.clientWidth + 1;
+    // Un texto sr-only mide 1×1 px y se recorta con clip: no es contenido visible recortado.
+    const srOnlyHidden = el.matches('.sr-only') && el.clientWidth <= 1 && el.clientHeight <= 1;
+    // Las imágenes decorativas aria-hidden (sol y fondo de la demostración) sangran
+    // a propósito sobre su tarjeta sin desbordar la página ni ocultar contenido.
+    // El desborde horizontal (scrollWidth) lo produce el borde derecho en LTR;
+    // la tarjeta desplazada a la izquierda por diseño no contribuye a él.
+    const decorativeOnly =
+      scrolls &&
+      Array.from(el.querySelectorAll('img[aria-hidden="true"][alt=""]')).some((img) => {
+        const ir = box(img);
+        const er = box(el);
+        return ir.width > 0 && ir.right > er.right + 1;
+      }) &&
+      Array.from(el.querySelectorAll('*')).every((child) => {
+        if (child.matches('img[aria-hidden="true"][alt=""]')) return true;
+        const cr = box(child);
+        const er = box(el);
+        return !cr.width || cr.right <= er.right + 1;
+      });
     const field = el.matches('input,textarea,select');
     const outside = r.right > root.clientWidth + 1 || r.left < -1;
     const dimensions = { available: el.clientWidth, actual: el.scrollWidth, rect: r };
@@ -249,7 +268,7 @@ function measurePage(isMobile) {
     if (textScroll) internalScroll.push({ selector: selector(el), ...dimensions, parent });
     const sheet = el.closest('.ed-preview-doc');
     const exceedsSheet = sheet && (r.left < box(sheet).left - 1 || r.right > box(sheet).right + 1);
-    if (outside || exceedsSheet || (field && !contained) || (scrolls && !textScroll)) {
+    if (outside || exceedsSheet || (field && !contained) || (scrolls && !textScroll && !srOnlyHidden && !decorativeOnly)) {
       report(el, 'visible-overflow', 'P1', 'Desbordamiento horizontal', dimensions);
     }
     if (
@@ -621,7 +640,7 @@ async function main() {
       action: (p) => p.locator('#menuToggle').click(),
     });
     await capture('landing-modal-ejemplo', '/', desktop, {
-      action: (p) => p.locator('#openDemo').click(),
+      action: (p) => p.locator('.task-option').last().click(),
     });
     await capture('landing-modal-plantilla', '/', desktop, {
       action: (p) => p.locator('[data-template-preview="harvard"]').click(),

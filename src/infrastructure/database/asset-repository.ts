@@ -45,13 +45,27 @@ export async function deleteAsset(id: string): Promise<void> {
   await db.assets.delete(id);
 }
 
-export async function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
-    reader.readAsDataURL(blob);
-  });
+export async function blobToDataUrl(blob: Blob, fallbackMimeType?: string): Promise<string> {
+  if (typeof FileReader !== 'undefined') {
+    try {
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
+        reader.readAsDataURL(blob);
+      });
+    } catch (error) {
+      if (typeof blob.arrayBuffer !== 'function') throw error;
+    }
+  }
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  const mime = blob.type || fallbackMimeType || 'application/octet-stream';
+  return `data:${mime};base64,${btoa(binary)}`;
 }
 
 export async function dataUrlToBlob(dataUrl: string): Promise<Blob> {

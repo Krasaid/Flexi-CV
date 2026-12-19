@@ -769,8 +769,8 @@ function checkSeccionesIncompletas(
     findings.push({
       id: 'registro-incompleto',
       severity: 'warning',
-      title: `Entrada incompleta en ${SECTION_LABEL[section]}`,
-      explanation: `La entrada ${index + 1} no tiene ${missing.join(', ')}.`,
+      title: `Falta información en ${SECTION_LABEL[section]}`,
+      explanation: `A la entrada ${index + 1} le falta ${missing.join(' y ')}. Completala para que tu currículum se entienda mejor.`,
       action: 'Completar registro',
       target: `${section}.${item.id}`,
       record: `${section}.${item.id}`,
@@ -1034,8 +1034,11 @@ export function runAtsReview(input: AtsReviewInput): AtsReport {
         findingWithCheck('lectura', {
           id: 'paginas-no-leidas',
           severity: 'error',
-          title: `${pageErrors.length} página(s) no se pudieron leer`,
-          explanation: `Se leyeron ${pages.length} de ${totalPages} páginas. No se evaluaron las comprobaciones que dependen de las páginas faltantes.`,
+          title:
+            pageErrors.length === 1
+              ? '1 página no se pudo leer'
+              : `${pageErrors.length} páginas no se pudieron leer`,
+          explanation: `Se leyeron ${pages.length} de ${totalPages} ${totalPages === 1 ? 'página' : 'páginas'}. No se evaluaron las comprobaciones que dependen de las páginas faltantes.`,
           action: 'Reintentar lectura',
           page: pageErrors[0]?.pageNumber,
           origin: 'pdf',
@@ -1071,7 +1074,15 @@ export function runAtsReview(input: AtsReviewInput): AtsReport {
       }
     }
   }
-  checks.push(makeCheck('lectura', lecturaFindings, `${pages.length} de ${totalPages} páginas leídas.`));
+  checks.push(
+    makeCheck(
+      'lectura',
+      lecturaFindings,
+      pages.length === 1 && totalPages === 1
+        ? 'Se leyó 1 de 1 página.'
+        : `Se leyeron ${pages.length} de ${totalPages} ${totalPages === 1 ? 'página' : 'páginas'}.`,
+    ),
+  );
 
   const readingFailed = Boolean(extractionError) || !usable;
   const textReady = usable && !partial;
@@ -1183,7 +1194,7 @@ export function runAtsReview(input: AtsReviewInput): AtsReport {
   // 9. Extensión
   if (totalPages > 0 && !readingFailed) {
     const findings = checkExtension(totalPages, firstJobFrom(data, input.firstJob));
-    checks.push(makeCheck('extension', findings, `${totalPages} página(s).`));
+    checks.push(makeCheck('extension', findings, `${totalPages} ${totalPages === 1 ? 'página' : 'páginas'}.`));
   } else {
     checks.push(skipped('extension', 'not_evaluable', 'No se conoce el total de páginas del PDF.'));
   }

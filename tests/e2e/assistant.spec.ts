@@ -279,3 +279,40 @@ test('la sesión temporal permite crear, retomar y aplicar sin persistir las res
   expect(JSON.stringify(data.origins)).not.toContain('desde casa');
   expect(JSON.stringify(data.origins)).not.toContain('Tienda Las Palmas');
 });
+
+test('vuelve, guarda durante la edición y confirma la propuesta recuperada una vez', async ({
+  page,
+}) => {
+  await start(page);
+  await select(page, /tienda familiar/, 2);
+  const step = async (title: string) => {
+    await expect(wizard(page).getByRole('heading', { level: 2 })).toHaveText(title);
+    await expect(wizard(page).locator('.as-body')).toBeFocused();
+  };
+  await step('Contanos cómo lo hiciste.');
+  await button(page, 'Ver propuestas').click();
+  await step('Así podría verse tu experiencia.');
+  await button(page, 'Atrás').click();
+  await step('Contanos cómo lo hiciste.');
+  await button(page, 'Ver propuestas').click();
+  await button(page, 'Descartar').last().click();
+  await button(page, 'Editar').click();
+  const phrase = 'Respondí consultas en español.';
+  await wizard(page).getByLabel('Propuesta profesional').fill(phrase);
+  await button(page, 'Cerrar asistente').click();
+  await step('¿Querés continuar después?');
+  await button(page, 'Guardar y continuar después').click();
+  await expect(wizard(page)).toHaveCount(0);
+  await page.reload();
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await step('Así podría verse tu experiencia.');
+  await expect(wizard(page)).toContainText(phrase);
+  await button(page, 'Confirmar').click();
+  await next(page);
+  await step('¿Dónde querés agregar esta información?');
+  await wizard(page).getByLabel('Nombre del negocio').fill('Tienda Las Palmas');
+  await next(page);
+  await step('Revisá lo que vas a agregar.');
+  await submit(page);
+  await expect(cv(page).locator('li')).toHaveText([phrase]);
+});

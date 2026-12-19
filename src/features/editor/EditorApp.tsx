@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState, type ReactNode } from 'rea
 import AssistantEntryCard from '../assistant/components/AssistantEntryCard';
 import PdfActions from '../pdf/PdfActions';
 import ResumePreview from './ResumePreview';
-import { useResumeStore, flushPendingSave } from '@/stores/resume-store';
+import { useResumeStore, flushPendingSave, type SaveStatus } from '@/stores/resume-store';
 import { useAutosaveLifecycle } from '@/hooks/useAutosaveLifecycle';
 import { useDocumentScale } from '@/hooks/useDocumentScale';
 import {
@@ -19,7 +19,16 @@ import {
 import type { ResumeProfile, PartialDate } from '@/domain/schemas/resume.schema';
 import type { ResumeVersion, SectionKey } from '@/domain/schemas/resume-version.schema';
 import { firstJobOrder, defaultSectionOrder } from '@/domain/schemas/resume-version.schema';
-import { exportProfileBackup, serializeBackup, parseBackupFile, importBackup, downloadJson } from '@/infrastructure/storage/backup-service';
+import {
+  exportProfileBackup,
+  exportMemoryBackup,
+  serializeBackup,
+  parseBackupFile,
+  inspectBackupImport,
+  formatImportConfirmationMessage,
+  importBackup,
+  downloadJson,
+} from '@/infrastructure/storage/backup-service';
 import { createId } from '@/utils/id';
 import {
   User, FileText, Briefcase, GraduationCap, FolderKanban, Wrench, Languages, BadgeCheck, HeartHandshake, ContactRound, PlusSquare, SlidersHorizontal, Settings2,
@@ -125,6 +134,7 @@ export default function EditorApp() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [notice, setNotice] = useState<string | null>(null);
+  const [noticeDetail, setNoticeDetail] = useState<string | null>(null);
   const [confirmDeleteAll, setConfirmDeleteAll] = useState(false);
   const [confirmDeleteProfile, setConfirmDeleteProfile] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
@@ -268,14 +278,25 @@ export default function EditorApp() {
 
 
   async function handleExport() {
-    if (!profile) return;
+    if (!profile || !version) return;
     try {
-      const backup = await exportProfileBackup(profile.id);
+      if (saveStatus === 'saving') await flushPendingSave();
+      const state = useResumeStore.getState();
+      const isFull = state.persistenceEnabled && state.saveStatus !== 'error';
+      const backup = isFull
+        ? await exportProfileBackup(profile.id)
+        : exportMemoryBackup(profile, version, store.settings);
       const name = getFullName(profile.personalInfo).replace(/\s+/g, '_') || 'curriculum';
       downloadJson(`flexicv_${name}.json`, serializeBackup(backup));
-      setNotice('Respaldo exportado correctamente.');
+      setNotice(
+        isFull
+          ? 'Respaldo exportado correctamente.'
+          : 'Copia de emergencia descargada. Incluye la versión actual, sin foto ni otras versiones.',
+      );
+      setNoticeDetail(null);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'No se pudo exportar el respaldo.');
+      setNotice('No pudimos exportar el respaldo. Reintentá; si sigue fallando, copiá tus datos desde el editor.');
+      setNoticeDetail(e instanceof Error ? e.message : null);
     }
   }
 
@@ -283,14 +304,21 @@ export default function EditorApp() {
     if (!file) return;
     try {
       const backup = await parseBackupFile(file);
-      const ok = window.confirm('Importar un respaldo reemplazará el perfil con el mismo identificador. ¿Querés continuar?');
+      const inspection = await inspectBackupImport(backup);
+      const ok = window.confirm(formatImportConfirmationMessage(backup, inspection));
       if (!ok) return;
       await importBackup(backup);
       await store.hydrate();
       await store.openProfile(backup.profile.id);
-      setNotice('Respaldo importado correctamente.');
+      setNotice(
+        inspection.hadOrphanPhoto
+          ? 'Respaldo importado correctamente. El archivo no incluía la fotografía, así que se recuperó el contenido sin foto.'
+          : 'Respaldo importado correctamente.',
+      );
+      setNoticeDetail(null);
     } catch (e) {
-      setNotice(e instanceof Error ? e.message : 'No se pudo importar el respaldo.');
+      setNotice('El archivo no tiene un formato válido de respaldo de Flexi CV. Verificá que sea el JSON exportado desde Flexi CV e intentá de nuevo.');
+      setNoticeDetail(e instanceof Error && !/no tiene un formato válido/.test(e.message) ? e.message : null);
     } finally {
       if (importRef.current) importRef.current.value = '';
     }
@@ -317,11 +345,11 @@ export default function EditorApp() {
       >
         <Icon size={16} className="ed-nav-icon" aria-hidden="true" />
         <span className="ed-nav-label">{s.label}</span>
-        {hidden ? <span style={{ fontSize: '0.67rem', color: '#8A8A86' }}>Oculta</span> : status === 'complete'
-          ? <span className="ed-nav-status" style={{ background: '#7A8F72' }} aria-label="Completada" />
+        {hidden ? <span style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>Oculta</span> : status === 'complete'
+          ? <span className="ed-nav-status" style={{ background: 'var(--success)' }} aria-label="Completada" />
           : status === 'partial'
-            ? <span className="ed-nav-status" style={{ background: '#D4AF37' }} aria-label="En progreso" />
-            : <span className="ed-nav-status" style={{ background: '#D7D7D2' }} aria-label="Sin completar" />}
+            ? <span className="ed-nav-status" style={{ background: 'var(--primary)' }} aria-label="En progreso" />
+            : <span className="ed-nav-status" style={{ background: 'var(--border-strong)' }} aria-label="Sin completar" />}
       </button>
     );
   };
@@ -331,7 +359,7 @@ export default function EditorApp() {
       <div className="ed-preview-toolbar">
         <div>
           <p style={{ margin: 0, fontWeight: 600, fontSize: '0.92rem' }}>Vista previa</p>
-          <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: 'var(--text-muted)' }}>Vista instantánea. Revisá los saltos de página en el PDF.</p>
+          <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Vista instantánea. Revisá los saltos de página en el PDF.</p>
         </div>
         <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <button type="button" className="ed-small-btn" aria-label="Reducir zoom" onClick={() => zoomOut()}><ZoomOut size={16} /></button>
@@ -372,69 +400,77 @@ export default function EditorApp() {
       <style>{`
         .ed-root { height: 100vh; height: 100dvh; display:flex; flex-direction:column; background: var(--background); color: var(--text-primary); }
         .ed-layout { display: grid; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr); min-height:0; flex:1; }
-        .ed-sidebar { display: none; border-right: 1px solid var(--border); background: #FBFBF9; padding: 1rem 0.75rem; overflow: auto; }
+        .ed-sidebar { display: none; border-right: 1px solid var(--border); background: var(--mint); padding: 1rem 0.75rem; overflow: auto; }
         .ed-main { min-width: 0; min-height:0; padding: 1rem; overflow:auto; }
         .ed-layout.full-preview { grid-template-columns:minmax(0,1fr); }
         .full-preview .ed-sidebar { display:none; }
-        .ed-preview-pane { display: none; border-left: 1px solid var(--border); background: #F1F1EE; padding: 1rem; min-width: 0; min-height:0; }
-        .ed-top { flex:none; position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: rgba(247,247,245,0.94); backdrop-filter: blur(10px); }
+        .ed-preview-pane { display: none; border-left: 1px solid var(--border); background: var(--mint-strong); padding: 1rem; min-width: 0; min-height:0; }
+        .ed-top { flex:none; position: sticky; top: 0; z-index: 40; border-bottom: 1px solid var(--border); background: rgba(245,247,243,0.94); backdrop-filter: blur(10px); }
         .ed-top-inner { min-height: 64px; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; padding: 0.5rem 1rem; }
-        .ed-brand { display:inline-flex; justify-content:center; min-width:44px; min-height:44px; align-items:center; gap:0.6rem; font-weight:700; color:var(--text-primary); text-decoration:none; flex:none; }
-        .ed-brand-mark { width:34px; height:34px; border-radius:10px; background:#171717; color:#fff; display:inline-flex; align-items:center; justify-content:center; font-size:0.74rem; }
+        .ed-brand { display:inline-flex; justify-content:center; min-width:44px; min-height:44px; align-items:center; gap:0.6rem; font-weight:700; color:var(--primary); text-decoration:none; flex:none; }
+        .ed-brand-mark { display:block; width:36px; height:36px; flex:none; }
         .ed-docmeta { min-width:0; flex:1; }
-        .ed-docname { min-height:44px; font-weight: 600; font-size: 0.95rem; border: none; background: transparent; min-width: 0; width: 100%; max-width: 320px; padding: 0.35rem 0; color: var(--text-primary); }
-        .ed-docname:focus { outline: none; box-shadow: inset 0 -1px 0 var(--accent); }
+        .ed-docname { min-height:44px; font-weight: 700; font-size: 0.95rem; border: none; background: transparent; min-width: 0; width: 100%; max-width: 320px; padding: 0.35rem 0; color: var(--text-primary); border-radius: 0; }
+        .ed-docname:focus { outline: none; box-shadow: inset 0 -2px 0 var(--primary); }
         .ed-save { font-size: 0.74rem; color: var(--text-muted); display:flex; gap:0.45rem; align-items:center; min-width:0; }
         .ed-save-dot { width:7px; height:7px; border-radius:999px; flex:none; }
+        .ed-save-alert { margin: 0.75rem 1rem 0; padding: 0.85rem 1rem; border-radius: 10px; background: #FDF7F7; border: 1px solid #F1D2D2; color: #8F1D1D; font-size: 0.9rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem 1rem; flex-wrap: wrap; max-width: calc(100% - 2rem); box-sizing: border-box; overflow-wrap: anywhere; }
+        .ed-save-alert-copy { flex: 1 1 220px; min-width: 0; line-height: 1.45; }
         .ed-top-actions { display:flex; align-items:center; gap:0.5rem; flex:none; }
-        .ed-icon-btn { min-height:44px; min-width:44px; padding:0.6rem 0.85rem; border-radius:10px; border:1px solid var(--border); background:#fff; color:var(--text-secondary); display:inline-flex; align-items:center; gap:0.5rem; font-size:0.84rem; }
-        .ed-icon-btn:hover { background: var(--surface-secondary); color: var(--text-primary); }
-        .ed-icon-btn.primary { background:#171717; color:#fff; border-color:#171717; }
-        .ed-icon-btn.primary:hover { background:#2a2a2a; }
+        .ed-icon-btn { min-height:44px; min-width:44px; padding:0.6rem 0.95rem; border-radius:999px; border:1px solid var(--control-border); background:var(--surface); color:var(--text-primary); display:inline-flex; align-items:center; gap:0.5rem; font-size:0.84rem; font-weight: 700; }
+        .ed-icon-btn:hover { background: var(--mint); border-color: var(--primary); }
+        .ed-icon-btn.primary { background: var(--primary); color:#fff; border-color: var(--primary); }
+        .ed-icon-btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+        .ed-icon-btn:disabled { opacity: 0.55; cursor: not-allowed; }
         .ed-icon-btn .btn-label { display:none; }
         .ed-mobile-bar { flex:none; background: rgba(255,255,255,0.97); backdrop-filter: blur(10px); border-top: 1px solid var(--border); padding: 0.45rem 0.6rem calc(0.45rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(4,1fr); gap: 0.35rem; }
-        .ed-mobile-bar button { border: none; background: transparent; padding: 0.55rem 0.2rem; border-radius: 10px; font-size: 0.7rem; color: var(--text-secondary); display:flex; flex-direction:column; align-items:center; gap:0.25rem; min-height:48px; }
-        .ed-mobile-bar button.active { background: #F2F1ED; color: var(--text-primary); }
+        .ed-mobile-bar button { border: none; background: transparent; padding: 0.55rem 0.2rem; border-radius: 12px; font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); display:flex; flex-direction:column; align-items:center; gap:0.25rem; min-height:48px; }
+        .ed-mobile-bar button.active { background: var(--mint-strong); color: var(--primary); }
         .ed-mobile-bar svg { width:18px; height:18px; }
         .ed-drawer { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; background:transparent; }
         .ed-drawer::backdrop { background:transparent; }
-        .ed-drawer-back { position:absolute; inset:0; background: rgba(23,23,23,0.28); }
-        .ed-drawer-panel { position:absolute; left:0; top:0; bottom:0; width:min(332px, calc(100% - 1.5rem)); background:#FCFCFA; border-right:1px solid var(--border); padding:1rem; overflow:auto; }
-        .ed-section-card { container-type:inline-size; overflow-wrap:anywhere; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; box-shadow: var(--shadow-card); max-width: 980px; }
+        .ed-drawer-back { position:absolute; inset:0; background: rgb(18 63 56 / 38%); }
+        .ed-drawer-panel { position:absolute; left:0; top:0; bottom:0; width:min(332px, calc(100% - 1.5rem)); background: var(--surface); border-right:1px solid var(--border); padding:1rem; overflow:auto; box-shadow: var(--shadow-float); }
+        .ed-section-card { container-type:inline-size; overflow-wrap:anywhere; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.25rem; box-shadow: var(--shadow-card); max-width: 980px; }
         .ed-section-card .btn { white-space:normal; max-width:100%; }
         .ed-section-card label:has(input[type=checkbox]), .ed-section-card a { min-height:44px; }
         .ed-field-grid { display:grid; gap:1rem; grid-template-columns: 1fr; }
-        .ed-item-card { border:1px solid var(--border); border-radius:14px; padding:1rem; background:#FCFCFA; }
+        .ed-item-card { border:1px solid var(--border); border-radius:14px; padding:1rem; background:#F8FBF8; }
         .ed-item-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.75rem; align-items:flex-start; margin-bottom:0.75rem; }
         .ed-item-actions { display:flex; gap:0.35rem; flex-wrap:wrap; }
-        .ed-small-btn { min-height:44px; min-width:44px; padding:0.45rem 0.7rem; border-radius:8px; border:1px solid var(--border); background:#fff; font-size:0.78rem; color:var(--text-secondary); display:inline-flex; align-items:center; justify-content:center; gap:0.35rem; }
-        .ed-small-btn:hover { background: var(--surface-secondary); color: var(--text-primary); }
-        .ats-focus-flash { outline: 2px solid var(--accent, #B48A2F); outline-offset: 2px; border-radius: 10px; transition: outline-color 0.3s ease; }
+        .ed-small-btn { min-height:44px; min-width:44px; padding:0.45rem 0.8rem; border-radius:999px; border:1px solid var(--border-strong); background: var(--surface); font-size:0.78rem; font-weight: 700; color:var(--text-secondary); display:inline-flex; align-items:center; justify-content:center; gap:0.35rem; }
+        .ed-small-btn:hover { background: var(--mint); color: var(--primary); border-color: var(--primary); }
+        .ats-focus-flash { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 12px; transition: outline-color 0.3s ease; }
         .ed-nav-group { margin-bottom: 1rem; }
-        .ed-nav-title { margin: 0 0 0.5rem; padding: 0 0.65rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+        .ed-nav-title { margin: 0 0 0.5rem; padding: 0 0.65rem; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
         .ed-nav { display:grid; gap:0.1rem; }
-        .ed-nav-btn { width:100%; text-align:left; padding:0.68rem 0.7rem; border-radius:10px; border:none; background:transparent; color:var(--text-secondary); display:flex; align-items:center; gap:0.7rem; font-size:0.88rem; min-height:44px; }
-        .ed-nav-btn:hover { background:#F2F1EE; color:var(--text-primary); }
-        .ed-nav-btn.active { background:#F0EFEB; color:var(--text-primary); box-shadow: inset 0 0 0 1px #EAE9E4; }
-        .ed-nav-icon { width:16px; height:16px; color:#7A7A76; flex:none; }
-        .ed-nav-btn.active .ed-nav-icon { color:#8A6D1D; }
+        .ed-nav-btn { width:100%; text-align:left; padding:0.68rem 0.7rem; border-radius:11px; border:none; background:transparent; color:var(--text-secondary); display:flex; align-items:center; gap:0.7rem; font-size:0.88rem; min-height:44px; }
+        .ed-nav-btn:hover { background: var(--mint-strong); color: var(--text-primary); }
+        .ed-nav-btn.active { background: var(--surface); color: var(--primary); font-weight: 700; box-shadow: inset 0 0 0 1px var(--border), 0 2px 8px rgb(18 63 56 / 6%); }
+        .ed-nav-icon { width:16px; height:16px; color:var(--text-muted); flex:none; }
+        .ed-nav-btn.active .ed-nav-icon { color: var(--primary); }
         .ed-nav-label { flex:1; min-width:0; }
         .ed-nav-status { width:8px; height:8px; border-radius:999px; flex:none; }
         .ed-preview-shell { min-width:0; height:100%; display:flex; flex-direction:column; }
         .ed-preview-toolbar { display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; margin-bottom:0.75rem; flex-wrap:wrap; }
-        .ed-preview-viewport { overflow:auto; padding:0.5rem; background:#ECECEA; border-radius:12px; min-height:0; flex:1; max-width:100%; overscroll-behavior:contain; }
+        .ed-preview-toolbar p { color: var(--text-secondary); }
+        .ed-preview-viewport { overflow:auto; padding:0.75rem; background: var(--mint-strong); border-radius:16px; min-height:0; flex:1; max-width:100%; overscroll-behavior:contain; }
         /* La caja de desplazamiento debe seguir la hoja transformada, incluso con zoom manual. */
         .ed-preview-scale-wrap { margin:0 auto; overflow:clip; box-shadow:var(--shadow-doc); }
-        .ed-preview-doc { background: white; margin: 0; overflow-wrap:anywhere; border: 1px solid #E5E5E1; transform-origin: top left; }
+        .ed-preview-doc { background: white; margin: 0; overflow-wrap:anywhere; border: 1px solid var(--border); transform-origin: top left; }
         .ed-form-section { display:grid; gap:1rem; }
-        .ed-form-block { border:1px solid #ECECEA; border-radius:14px; padding:1rem; background:#FCFCFA; }
-        .ed-form-block h2 { margin:0; font-size:0.92rem; font-weight:600; color:var(--text-primary); }
+        .ed-form-block { border:1px solid var(--border); border-radius:16px; padding:1rem; background:#F8FBF8; }
+        .ed-form-block h2 { margin:0; font-size:0.92rem; font-weight:700; color:var(--text-primary); }
         .ed-form-block p.desc { margin:0.3rem 0 0; font-size:0.8rem; color:var(--text-muted); line-height:1.6; }
         @media (max-width: 420px) {
           .ed-top-inner { padding: 0.5rem 0.75rem; gap:0.5rem; }
           .ed-docname { max-width: 170px; font-size:0.9rem; }
-          .ed-save-text { display:none; }
-          .ed-brand-mark { width:32px; height:32px; }
+          .ed-save { font-size:0.68rem; gap:0.35rem; min-width:0; flex-wrap:wrap; }
+          .ed-save-text { white-space:normal; overflow:visible; min-width:0; line-height:1.25; }
+          .ed-save-time { display:none; }
+          .ed-save-warning { font-size:0.68rem; white-space:normal; }
+          .ed-save-alert { margin: 0.5rem 0.75rem 0; padding: 0.75rem 0.85rem; max-width: calc(100% - 1.5rem); font-size: 0.84rem; }
+          .ed-brand-mark { width:36px; height:36px; }
         }
         @media (min-width: 700px) {
           .ed-icon-btn .btn-label { display:inline; }
@@ -458,13 +494,16 @@ export default function EditorApp() {
         <div className="ed-top-inner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: 0, flex: 1 }}>
             <a href="/" className="ed-brand" onClick={() => void flushPendingSave()} aria-label="Ir al inicio de Flexi CV">
-              <span className="ed-brand-mark">FC</span>
+              <img src="/brand/simbolo.svg" width={36} height={36} alt="" className="ed-brand-mark" />
             </a>
             <div className="ed-docmeta">
               <input className="ed-docname" value={version.name} onChange={(e) => setV((v) => ({ ...v, name: e.target.value || 'Mi currículum' }))} aria-label="Nombre del documento" />
-              <div className="ed-save" aria-live="polite">
-                <span className="ed-save-dot" style={{ background: saveStatus === 'error' ? '#B91C1C' : saveStatus === 'saving' ? '#D4AF37' : '#7A8F72' }} aria-hidden="true"></span>
-                <span className="ed-save-text">{saveText}{saveStatus === 'saved' && profile.updatedAt ? ` · ${formatSavedTime(profile.updatedAt)}` : ''}</span>
+              <div className={!persistenceEnabled || saveStatus === 'error' ? 'ed-save ed-save-warning' : 'ed-save'} aria-live="polite">
+                <span className="ed-save-dot" style={{ background: saveStatus === 'error' ? 'var(--danger)' : !persistenceEnabled || saveStatus === 'saving' ? '#C98A2E' : 'var(--success)' }} aria-hidden="true"></span>
+                <span className="ed-save-text">
+                  {saveText}
+                  {saveStatus === 'saved' && profile.updatedAt ? <span className="ed-save-time">{` · ${formatSavedTime(profile.updatedAt)}`}</span> : ''}
+                </span>
               </div>
             </div>
           </div>
@@ -489,21 +528,35 @@ export default function EditorApp() {
       </header>
 
       {saveError && (
-        <div role="alert" style={{ margin: '0.75rem 1rem 0', padding: '0.85rem 1rem', borderRadius: 10, background: '#FDF7F7', border: '1px solid #F1D2D2', color: '#8F1D1D', fontSize: '0.9rem', display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
-          <span>No se pudo guardar en este dispositivo. {saveError}</span>
+        <div role="alert" className="ed-save-alert">
+          <span className="ed-save-alert-copy">
+            No pudimos guardar tu último cambio en este dispositivo. Tus cambios siguen en esta pestaña. Descargá la copia de emergencia antes de cerrarla. Incluye la versión actual, sin foto ni otras versiones.
+            <details style={{ marginTop: '0.35rem' }}>
+              <summary style={{ cursor: 'pointer' }}>Detalle técnico</summary>
+              <code style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{saveError}</code>
+            </details>
+          </span>
           <button type="button" className="ed-small-btn" onClick={() => void handleExport()}><Download size={14} aria-hidden="true" /> Exportar respaldo</button>
         </div>
       )}
       {notice && (
-        <div role="status" style={{ margin: '0.75rem 1rem 0', padding: '0.85rem 1rem', borderRadius: 10, background: '#F7F8F6', border: '1px solid #E3E5E0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>{notice}</div>
+        <div role="status" style={{ margin: '0.75rem 1rem 0', padding: '0.85rem 1rem', borderRadius: 10, background: '#F7F8F6', border: '1px solid #E3E5E0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+          {notice}
+          {noticeDetail && (
+            <details style={{ marginTop: '0.35rem' }}>
+              <summary style={{ cursor: 'pointer' }}>Detalle técnico</summary>
+              <code style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{noticeDetail}</code>
+            </details>
+          )}
+        </div>
       )}
 
       <div className={`ed-layout ${showPreview ? 'full-preview' : desktopSplit ? 'desktop-preview' : ''}`}>
         <aside className="ed-sidebar" aria-label="Secciones del currículum">
           <div style={{ padding: '0.35rem 0.65rem 1rem' }}>
             <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.05em', fontWeight: 700 }}>Progreso</p>
-            <div style={{ marginTop: '0.55rem', height: 6, background: '#E7E7E3', borderRadius: 999, overflow: 'hidden' }}>
-              <div style={{ width: `${progress}%`, height: '100%', background: 'linear-gradient(90deg, #CFAF45, #D4AF37)', borderRadius: 999 }} />
+            <div style={{ marginTop: '0.55rem', height: 6, background: 'var(--mint-strong)', borderRadius: 999, overflow: 'hidden' }}>
+              <div style={{ width: `${progress}%`, height: '100%', background: 'var(--primary)', borderRadius: 999 }} />
             </div>
             <p style={{ margin: '0.45rem 0 0', fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{progress}% completado</p>
           </div>
@@ -522,7 +575,7 @@ export default function EditorApp() {
               <AssistantEntryCard key={profile.id + String(persistenceEnabled)} profile={profile} persistent={persistenceEnabled} active={active}
                 firstJob={version.sectionOrder.join() === firstJobOrder.join()}
                 onApplied={(target, message) => { setNotice(message); goTo(target); }} />
-              {renderSection(active, profile, version, setP, setV, { setNotice, importRef, handleExport, handleImport, confirmDeleteAll, setConfirmDeleteAll, confirmDeleteProfile, setConfirmDeleteProfile, handleDeleteProfile, persistenceEnabled, setPersistenceEnabled: store.setPersistenceEnabled })}
+              {renderSection(active, profile, version, setP, setV, { setNotice, importRef, handleExport, handleImport, confirmDeleteAll, setConfirmDeleteAll, confirmDeleteProfile, setConfirmDeleteProfile, handleDeleteProfile, persistenceEnabled, saveStatus, setPersistenceEnabled: store.setPersistenceEnabled })}
 
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.75rem', marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid var(--border)', flexWrap: 'wrap' }}>
                 <button type="button" className="btn btn-secondary" onClick={goPrev} disabled={activeIndex <= 0}>Anterior</button>
@@ -560,7 +613,7 @@ export default function EditorApp() {
             <button type="button" className="ed-small-btn" onClick={() => drawerRef.current?.close()} aria-label="Cerrar menú"><X size={16} aria-hidden="true" /></button>
           </div>
           <div style={{ marginBottom: '1rem', padding: '0 0.25rem' }}>
-            <div style={{ height: 6, background: '#E7E7E3', borderRadius: 999, overflow: 'hidden' }}><div style={{ width: `${progress}%`, height: '100%', background: '#D4AF37' }} /></div>
+            <div style={{ height: 6, background: 'var(--mint-strong)', borderRadius: 999, overflow: 'hidden' }}><div style={{ width: `${progress}%`, height: '100%', background: 'var(--primary)' }} /></div>
             <p style={{ margin: '0.45rem 0 0', fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{progress}% completado</p>
           </div>
           {contentNav}
@@ -616,28 +669,30 @@ function DateFields({
   onCurrentChange?: (v: boolean) => void;
   disabledEnd?: boolean;
 }) {
+  const [pendingMonth, setPendingMonth] = useState<number>();
   const months = ['Mes', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
   return (
     <div>
       <span className="input-label">{label}</span>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
-        <SelectInput value={monthValue(value)} onChange={(e) => {
+        <SelectInput value={value || disabledEnd ? monthValue(value) : pendingMonth ?? ''} onChange={(e) => {
           const m = e.target.value ? Number(e.target.value) : undefined;
-          const y = value?.year;
-          if (!m && !y) onChange(undefined);
-          else onChange({ year: y ?? new Date().getFullYear(), month: m });
+          if (value) onChange({ year: value.year, month: m });
+          else setPendingMonth(m);
         }} disabled={disabledEnd} aria-label={`${label} mes`}>
           {months.map((m, i) => <option key={m} value={i === 0 ? '' : String(i)}>{m}</option>)}
         </SelectInput>
         <TextInput inputMode="numeric" placeholder="Año" value={yearValue(value)} onChange={(e) => {
           const raw = e.target.value.replace(/\D/g, '').slice(0, 4);
           const y = raw ? Number(raw) : undefined;
-          const m = value?.month;
-          if (!y && !m) onChange(undefined);
-          else if (!y) onChange(undefined);
-          else onChange({ year: y, month: m });
+          const month = value?.month ?? pendingMonth;
+          setPendingMonth(undefined);
+          onChange(y ? { year: y, month } : undefined);
         }} disabled={disabledEnd} aria-label={`${label} año`} />
       </div>
+      {!!pendingMonth && !value && !disabledEnd && (
+        <small role="status">Ingresá el año para guardar el mes.</small>
+      )}
       {allowCurrent && onCurrentChange && (
         <label style={{ display: 'inline-flex', gap: '0.55rem', alignItems: 'center', marginTop: '0.7rem', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
           <input type="checkbox" checked={!!current} onChange={(e) => onCurrentChange(e.target.checked)} />
@@ -668,6 +723,7 @@ type Ctx = {
   setConfirmDeleteProfile: (v: boolean) => void;
   handleDeleteProfile: () => Promise<void>;
   persistenceEnabled: boolean;
+  saveStatus: SaveStatus;
   setPersistenceEnabled: (enabled: boolean) => Promise<void>;
 };
 
@@ -1128,7 +1184,11 @@ function renderSection(
 
       <div className="ed-item-card">
         <p style={{ margin: 0, fontWeight: 600 }}>Respaldo</p>
-        <p style={{ margin: '0.35rem 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.7 }}>Exportá un archivo JSON para mover tu información a otro dispositivo o conservar una copia.</p>
+        <p style={{ margin: '0.35rem 0 0', color: 'var(--text-secondary)', fontSize: '0.88rem', lineHeight: 1.7 }}>
+          {!ctx.persistenceEnabled || ctx.saveStatus === 'error'
+            ? 'Tus cambios siguen en esta pestaña. Descargá la copia de emergencia antes de cerrarla. Incluye la versión actual, sin foto ni otras versiones.'
+            : 'Exportá un archivo JSON completo con todas tus versiones y fotografía para mover tu información a otro dispositivo o conservar una copia.'}
+        </p>
         <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary" onClick={() => void ctx.handleExport()}><Download size={15} aria-hidden="true" /> Exportar respaldo JSON</button>
           <button type="button" className="btn btn-secondary" onClick={() => ctx.importRef.current?.click()}><Upload size={15} aria-hidden="true" /> Importar respaldo</button>

@@ -6,7 +6,20 @@
     "trailingSlash": false,
     "headers": [
       {
-        "source": "**/*.@(js|mjs|css|woff2|woff|ttf|otf|png|jpg|jpeg|webp|avif|svg|ico)",
+        "source": "**/*.mjs",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "text/javascript; charset=utf-8"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "**/*.@(js|css|woff2|woff|ttf|otf|png|jpg|jpeg|webp|avif|svg|ico)",
         "headers": [
           {
             "key": "Cache-Control",

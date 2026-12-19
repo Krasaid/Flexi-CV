@@ -144,6 +144,7 @@ test('zoom manual confinado al visor, reajuste y cambio de tamaño', async ({ pa
   for (const [width, height] of [
     [320, 568],
     [375, 812],
+    [812, 375],
     [1280, 720],
     [1440, 900],
   ]) {

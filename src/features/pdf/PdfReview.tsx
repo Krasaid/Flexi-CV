@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, ZoomIn, ZoomOut, Download, Navigation } from 'lucide-react';
 import type { PDFDocumentProxy, PDFDocumentLoadingTask, RenderTask, TextLayer } from 'pdfjs-dist';
-import source from 'pdfjs-dist/build/pdf.min.mjs?url';
-import worker from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import source from 'pdfjs-dist/legacy/build/pdf.mjs?url';
 import type * as PdfJs from 'pdfjs-dist';
-import { extractFromDocument, extractPdfText } from '@/domain/services/pdf-extractor';
+import { extractFromDocument, extractPdfText, loadPdfWorker } from '@/domain/services/pdf-extractor';
 import { runAtsReview, type AtsCheck, type AtsReport } from '@/domain/services/ats-diagnostic';
+import { sha256Hex } from '@/utils/sha256';
 import type { ResumeProfile } from '@/domain/schemas/resume.schema';
 import type { ResumeVersion } from '@/domain/schemas/resume-version.schema';
 
@@ -31,23 +31,8 @@ interface AtsState {
   text: string;
 }
 
-async function sha256Hex(blob: Blob) {
-  return [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))]
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
 // Se conserva únicamente el código estático. Cada revisión recibe un worker nuevo.
-let workerCode: Blob | undefined;
-async function loadWorker() {
-  if (!workerCode) {
-    const response = await fetch(worker, { credentials: 'omit', referrerPolicy: 'no-referrer' });
-    if (!response.ok || !response.headers.get('Content-Type')?.includes('javascript'))
-      throw new Error('Worker no disponible');
-    workerCode = await response.blob();
-  }
-  return workerCode;
-}
+const loadWorker = loadPdfWorker;
 let retry = 0;
 async function engine() {
   const url = retry ? source + '?retry=' + retry : source;
@@ -90,6 +75,7 @@ export default function PdfReview({
   const [ready, setReady] = useState(false);
   const [ats, setAts] = useState<AtsState>();
   const [fileHash, setFileHash] = useState('');
+  const [readerFailure, setReaderFailure] = useState<'worker' | 'document'>();
   const [extractError, setExtractError] = useState('');
   const [checking, setChecking] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -111,6 +97,7 @@ export default function PdfReview({
   useEffect(() => {
     extractSequence.current++;
     setAts(undefined);
+    setReaderFailure(undefined);
     setExtractError('');
     setChecking(false);
     setCopied(false);
@@ -136,7 +123,7 @@ export default function PdfReview({
       if (!active) return;
       workerUrl = URL.createObjectURL(code);
       lib.GlobalWorkerOptions.workerSrc = workerUrl;
-      task = lib.getDocument({ data: new Uint8Array(copy), useWorkerFetch: false, useWasm: false });
+      task = lib.getDocument({ data: new Uint8Array(copy), useWorkerFetch: false, useSystemFonts: true });
       const pdf = await task.promise;
       if (active) setLoaded({ pdf, engine: lib });
     }
@@ -215,6 +202,12 @@ export default function PdfReview({
       ) {
         return;
       }
+      if (result.error && !result.totalPages && !result.pages.length) {
+        setAts(undefined);
+        setReaderFailure(result.errorKind ?? 'document');
+        return;
+      }
+      setReaderFailure(undefined);
       const report = runAtsReview({
         pages: result.pages,
         totalPages: result.totalPages,
@@ -286,14 +279,48 @@ export default function PdfReview({
         </div>
       )}
       
+      {readerFailure && (
+        <section className="pdf-ats-panel" role="region" aria-label="Revisión ATS local">
+          <p className="pdf-ats-summary" role="status">
+            {failed
+              ? 'No pudimos mostrar ni revisar tu PDF. Podés reintentar o descargar el archivo.'
+              : 'No pudimos iniciar la revisión. Volvé a pulsar Texto extraído para reintentar.'}
+          </p>
+          <details>
+            <summary>Detalle técnico</summary>
+            {readerFailure === 'worker'
+              ? 'No se pudo iniciar el lector de PDF.'
+              : 'El lector no pudo abrir el documento.'}
+          </details>
+        </section>
+      )}
       {ats?.identity === identity && (
         <section className="pdf-ats-panel" role="region" aria-label="Revisión ATS local">
           <h3>Revisión ATS local</h3>
           <p className="pdf-ats-summary" role="status">
-            {ats.report.summary.issues} hallazgo(s), {ats.report.summary.suggestions}{' '}
-            sugerencia(s), {ats.report.summary.ok} comprobación(es) correcta(s),{' '}
-            {ats.report.summary.notEvaluable} sin evaluar y {ats.report.summary.omitted}{' '}
-            omitida(s). Se leyeron {ats.report.pagesRead} de {ats.report.totalPages} páginas.
+            {(() => {
+              const s = ats.report.summary;
+              const parts = [
+                `${s.issues} ${s.issues === 1 ? 'hallazgo' : 'hallazgos'}`,
+                `${s.suggestions} ${s.suggestions === 1 ? 'sugerencia' : 'sugerencias'}`,
+                `${s.ok} ${s.ok === 1 ? 'comprobación correcta' : 'comprobaciones correctas'}`,
+              ];
+              const tail: string[] = [];
+              if (s.notEvaluable > 0) tail.push(`${s.notEvaluable} sin evaluar`);
+              if (s.omitted > 0) tail.push(`${s.omitted} ${s.omitted === 1 ? 'omitida' : 'omitidas'}`);
+              const counts = tail.length ? [...parts, ...tail].join(', ') : `${parts[0]}, ${parts[1]} y ${parts[2]}`;
+              const pages =
+                ats.report.totalPages > 0
+                  ? ats.report.pagesRead === 1 && ats.report.totalPages === 1
+                    ? 'Se leyó 1 de 1 página.'
+                    : `Se leyeron ${ats.report.pagesRead} de ${ats.report.totalPages} ${ats.report.totalPages === 1 ? 'página' : 'páginas'}.`
+                  : ats.report.pagesRead > 0
+                    ? ats.report.pagesRead === 1
+                      ? 'Se leyó 1 página.'
+                      : `Se leyeron ${ats.report.pagesRead} páginas.`
+                    : '';
+              return pages ? `${counts}. ${pages}` : `${counts}.`;
+            })()}
           </p>
           <ul className="pdf-ats-checks">
             {ats.report.checks.map((check) => (
@@ -399,8 +426,18 @@ export default function PdfReview({
       <div className="pdf-area" ref={area} tabIndex={0} aria-label="Página del documento" role="region" aria-live="polite">
         {failed ? (
           <div role="alert">
-            El visor no pudo abrir el PDF. Podés descargarlo o reintentar con conexión.
+            {!readerFailure && (
+              <p>
+                {loaded
+                  ? 'El visor no pudo dibujar la página. Podés revisar el texto o descargar el PDF.'
+                  : 'El visor no pudo abrir el PDF. Podés descargarlo o reintentar.'}
+              </p>
+            )}
             <button className="ed-small-btn" onClick={() => {
+              extractSequence.current++;
+              setChecking(false);
+              setReaderFailure(undefined);
+              setExtractError('');
               setFailed(false);
               setReady(false);
               setLoaded(undefined);

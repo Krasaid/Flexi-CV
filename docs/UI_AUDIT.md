@@ -1,4 +1,53 @@
-# Flexi CV · Auditoría visual de la fase 5
+# Flexi CV · Auditoría visual
+
+## Fase 6.6 — Consolidación de identidad visual
+
+La auditoría visual final del 18 de diciembre de 2026 sobre el código de la fase 6.6 produjo **183 capturas en 11 resoluciones, 0 hallazgos y 0 fallos de recursos**. La comprobación adicional en Chromium a 390×844 y 1440×900 no detectó desborde horizontal en `/`, `/crear`, `/privacidad` ni `/editor`; todas las imágenes de marca cargaron y los enlaces de marca midieron al menos 44 px de alto.
+
+Capturas comparativas en `test-results/identidad/`:
+- `antes/` y `despues/`: `01-portada`, `02-onboarding`, `03-editor`, `04-privacidad` en `desktop` (1440×900) y `mobile` (390×844).
+- `despues/favicon-claro.png` y `despues/favicon-oscuro.png`: favicon SVG, PNG de 32 px, apple-touch-icon y maskable sobre fondo claro y oscuro.
+
+Verificación funcional sobre el resultado final: `check` sin diagnósticos, `lint` sin errores, 95/95 Vitest, 41/41 E2E, 18/18 PDF (incluida la comprobación de que el texto exportado no contiene «Nexbytes» ni «Flexi CV», por lo que no se añadieron logotipos ni marcas de agua) y build de 4 páginas. El favicon y la marca visual mantienen la dirección Guía Cercana y no se alteró el comportamiento existente.
+
+## Fase 6.5 — Rediseño Guía Cercana (auditoría final)
+
+La ejecución definitiva del 18 de diciembre de 2026 sobre el rediseño Guía Cercana produjo **183 capturas en 11 resoluciones (320x568 a 1920x1080), 0 hallazgos, 0 fallos de recursos**, con las 77 mediciones de hoja transformada y los 70 registros de geometría del asistente aprobados. El JSON vigente está en `test-results/visual-audit/reports/summary.json`.
+
+### Diagnóstico de los 57 hallazgos previos
+
+La ejecución anterior del 18 de diciembre de 2026 (`2026-12-18T17:50:54.346Z`) registró 57 hallazgos que se agrupan en tres problemas únicos:
+
+| Tipo | Cantidad | Componente / selector | Causa raíz | Severidad | Clasificación |
+|---|---:|---|---|---|---|
+| `visible-overflow` | 17 | `.demo-card` (portada y estados interactivos) | `img.demo-sun` decorativa (`aria-hidden`, `alt=""`) rotada 8° con `right:-0.5rem`: su caja sobresale 12,6 px de la tarjeta | — | FP demostrado |
+| `visible-overflow` | 16 | `.demo-stage` (portada y estados interactivos) | `img.demo-blob` decorativa (`aria-hidden`, `alt=""`) rotada -8° al 108 %: sobresale 13–24 px del escenario; la tarjeta se desplaza 8 px a la izquierda por diseño | — | FP demostrado |
+| `visible-overflow` | 17 | `legend.sr-only` (portada y estados interactivos) | Texto para lectores de pantalla recortado a 1×1 px con `clip`; `scrollWidth` (223 px) supera `clientWidth` (1 px) | — | FP demostrado |
+| `small-touch-target` | 7 | `footer-brand p a` («Nexbytes») en portada | Enlace en línea de 55×17 px, por debajo de 44 px de alto | P2 | Corregido |
+
+Evidencia de los falsos positivos: en 320x568 el ancho de página (`documentElement.scrollWidth`) equivale al ancho de ventana (sin desplazamiento horizontal), los únicos hijos que sobresalen de `.demo-card` y `.demo-stage` son las dos imágenes decorativas `aria-hidden` que la referencia `resources/FlexiCV-Guia-Cercana/01-portada.png` muestra sangrando sobre la tarjeta, y `legend.sr-only` mide 1×1 px con recorte visual. Recortar el sol o el fondo habría reducido la fidelidad con la referencia aprobada.
+
+Corrección real: `.footer-brand p a` pasó a `display:inline-flex; align-items:center; min-height:44px` con margen vertical compensado para conservar la línea; la prueba `enlace Nexbytes del pie tiene área táctil de 44 px en móvil` en `tests/e2e/smoke.spec.ts` fija el área de 44 px.
+
+Ajuste justificado del auditor (`scripts/visual-audit.mjs`): se omite el desborde de un elemento que es `.sr-only` de 1×1 px y se ignora `scrollWidth` cuando el borde derecho lo produce exclusivamente una `img[aria-hidden="true"][alt=""]` decorativa y ningún otro hijo sobresale por la derecha. La regla sigue marcando cualquier desborde de contenido real o de controles. No se añadió `overflow-x:hidden` global ni se redujeron fuentes.
+
+### Validación final
+
+| Comprobación | Resultado |
+|---|---|
+| `npm run check` | 0 errores, 0 advertencias, 0 sugerencias |
+| `npm run lint` | Sin errores |
+| `npm run test` | 95/95 Vitest |
+| `npm run build` | 4 páginas estáticas |
+| `npm run test:e2e` | 41/41 (40 anteriores + regresión del pie) |
+| `npm run test:pdf` | 18/18 |
+| `npm run audit:visual` | 183 capturas, 0 hallazgos, 0 fallos de recursos |
+
+Rendimiento de la portada (build final): 8 solicitudes iniciales, 89,3 KB gzip en total (79,7 KB fuentes woff2, 9,2 KB JS+CSS referenciados, 0,7 KB imágenes/ícono), LCP 108 ms en escritorio 1440x900 y 80 ms en móvil 390x844 (servidor local), CLS 0. La comprobación del entorno que fallaba era `PLAYWRIGHT_BROWSERS_PATH`: apuntaba a un directorio sin `chromium_headless_shell-1259`; el proyecto lo tiene en `.playwright-browsers`, por lo que las ejecuciones Playwright se hicieron con `PLAYWRIGHT_BROWSERS_PATH=$PWD/.playwright-browsers`.
+
+El paquete de revisión es `test-results/FlexiCV-UX-Review-V1.tar.gz` (18 capturas WebP, `summary.json`, informe de los 57 hallazgos, comparación antes/después, mediciones de rendimiento y este documento).
+
+## Auditoría histórica de la fase 5
 
 La ejecución del 17 de diciembre de 2026 a las 23:49:44 en El Salvador (`2026-12-18T05:49:44.364Z`) mantuvo los 183 escenarios en las 11 resoluciones de la fase 4. No hubo hallazgos automáticos ni recursos fallidos. Las 77 mediciones de hoja transformada y los 70 registros de geometría del asistente pasaron los controles. El JSON vigente está en `test-results/visual-audit/reports/summary.json`.
 

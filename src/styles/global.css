@@ -1,53 +1,80 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans_400Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("/fonts/DMSans_700Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/Fraunces_400Regular_Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --color-background: #F7F7F5;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
+  --color-background: #F5F7F3;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F2F2EF;
-  --color-surface-hover: #F0F0ED;
-  --color-primary: #171717;
-  --color-primary-hover: #292929;
-  --color-accent: #D4AF37;
-  --color-accent-hover: #C49B28;
-  --color-accent-soft: #FAF5E5;
-  --color-text-primary: #171717;
-  --color-text-secondary: #52525B;
-  --color-text-muted: #65656F;
-  --color-border: #E5E5E5;
-  --color-border-strong: #D4D4D4;
-  --color-success: #15803D;
-  --color-warning: #B45309;
-  --color-danger: #B91C1C;
-  --color-info: #1D4ED8;
+  --color-surface-secondary: #EEF7EE;
+  --color-surface-hover: #E5F1E8;
+  --color-primary: #145546;
+  --color-primary-hover: #0E4237;
+  --color-accent: #FFB687;
+  --color-accent-hover: #F5A56F;
+  --color-accent-soft: #FFF3EA;
+  --color-text-primary: #123F38;
+  --color-text-secondary: #45675D;
+  --color-text-muted: #587068;
+  --color-border: #D5E2DA;
+  --color-border-strong: #9BB3A8;
+  --color-success: #26805D;
+  --color-warning: #8A5A12;
+  --color-danger: #992D30;
+  --color-info: #1D5B8A;
 }
 
 :root {
-  --background: #F7F7F5;
+  --background: #F5F7F3;
   --surface: #FFFFFF;
-  --surface-secondary: #F2F2EF;
-  --surface-hover: #F0F0ED;
-  --primary: #171717;
-  --primary-hover: #292929;
-  --accent: #D4AF37;
-  --accent-hover: #C49B28;
-  --accent-soft: #FAF5E5;
-  --text-primary: #171717;
-  --text-secondary: #52525B;
-  --text-muted: #65656F;
-  --border: #E5E5E5;
-  --border-strong: #D4D4D4;
-  --success: #15803D;
-  --warning: #B45309;
-  --danger: #B91C1C;
-  --info: #1D4ED8;
-  --radius-input: 10px;
-  --radius-card: 14px;
-  --radius-modal: 18px;
-  --shadow-card: 0 1px 2px rgba(23,23,23,0.04), 0 6px 16px rgba(23,23,23,0.04);
-  --shadow-float: 0 8px 24px rgba(23,23,23,0.08), 0 2px 6px rgba(23,23,23,0.04);
-  --shadow-doc: 0 1px 3px rgba(23,23,23,0.06), 0 16px 40px rgba(23,23,23,0.08);
+  --surface-secondary: #EEF7EE;
+  --surface-hover: #E5F1E8;
+  --primary: #145546;
+  --primary-hover: #0E4237;
+  --accent: #FFB687;
+  --accent-hover: #F5A56F;
+  --accent-soft: #FFF3EA;
+  --text-primary: #123F38;
+  --text-secondary: #45675D;
+  --text-muted: #587068;
+  --border: #D5E2DA;
+  --border-strong: #9BB3A8;
+  --success: #26805D;
+  --warning: #8A5A12;
+  --danger: #992D30;
+  --info: #1D5B8A;
+  --mint: #EEF7EE;
+  --mint-strong: #D8EFE5;
+  --selection-border: #26805D;
+  --control-border: #65897D;
+  --divisor: #D5E2DA;
+  --radius-input: 13px;
+  --radius-card: 24px;
+  --radius-modal: 24px;
+  --shadow-card: 0 14px 36px rgb(32 60 51 / 8%);
+  --shadow-float: 0 24px 60px rgb(18 63 56 / 14%), 0 4px 12px rgb(18 63 56 / 6%);
+  --shadow-doc: 0 1px 3px rgba(18,63,56,0.06), 0 16px 40px rgba(18,63,56,0.10);
 }
 
 *,
@@ -71,10 +98,19 @@ button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-::selection { background: #efe3b8; color: #171717; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+::selection { background: var(--mint-strong); color: var(--text-primary); }
 
 .skip-link {
   position: absolute;
@@ -118,11 +154,11 @@ button:disabled { cursor: not-allowed; }
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.7rem 1.1rem;
-  border-radius: var(--radius-input);
+  padding: 0.7rem 1.15rem;
+  border-radius: 999px;
   border: 1px solid transparent;
   font-size: 0.9375rem;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1.2;
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
   white-space: nowrap;
@@ -149,11 +185,11 @@ button:disabled { cursor: not-allowed; }
 }
 .btn-ghost:hover { background: var(--surface-secondary); color: var(--text-primary); }
 .btn-danger {
-  background: #fff;
+  background: var(--surface);
   color: var(--danger);
-  border-color: #F1D2D2;
+  border-color: #E4BFC0;
 }
-.btn-danger:hover { background: #FDF7F7; }
+.btn-danger:hover { background: #FBF2F2; }
 
 .input-label {
   display: block;
@@ -179,23 +215,23 @@ button:disabled { cursor: not-allowed; }
   min-height: 44px;
   padding: 0.7rem 0.85rem;
   border-radius: var(--radius-input);
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   background: var(--surface);
   color: var(--text-primary);
   font-size: 16px; /* evita zoom iOS */
   line-height: 1.4;
   transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
 }
-.field-input::placeholder { color: #8A8A8F; }
-.field-input:hover { border-color: #B9B9B9; }
+.field-input::placeholder { color: var(--text-muted); }
+.field-input:hover { border-color: var(--primary); }
 .field-input:focus {
   outline: none;
-  border-color: #C9A93A;
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px rgba(20, 85, 70, 0.16);
 }
 .field-input[aria-invalid="true"] {
-  border-color: #D9A0A0;
-  box-shadow: 0 0 0 4px rgba(185, 28, 28, 0.06);
+  border-color: var(--danger);
+  box-shadow: 0 0 0 4px rgba(153, 45, 48, 0.10);
 }
 .field-textarea {
   min-height: 120px;

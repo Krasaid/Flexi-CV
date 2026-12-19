@@ -1,5 +1,6 @@
-import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from 'pdfjs-dist';
+import extractorWorkerUrl from 'pdfjs-dist/legacy/build/pdf.worker.mjs?url';
+import { sha256HexBytes } from '@/utils/sha256';
 
 export interface PdfPageText {
   pageNumber: number;
@@ -72,22 +73,47 @@ async function readBlobArrayBuffer(blob: Blob): Promise<ArrayBuffer> {
   });
 }
 
+let workerBlob: Blob | undefined;
+
+/**
+ * Descarga y valida el código del worker de PDF.js una sola vez. Rechaza una
+ * respuesta HTML (por ejemplo, una página de error interceptada) para no
+ * intentar ejecutarla como worker. El visor y el extractor comparten esta carga.
+ */
+export async function loadPdfWorker(): Promise<Blob> {
+  if (!workerBlob) {
+    const response = await fetch(extractorWorkerUrl, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!response.ok) throw new Error('Worker no disponible');
+    const code = await response.text();
+    if (!code.trim() || /^\s*</.test(code)) throw new Error('Worker no disponible');
+    workerBlob = new Blob([code], { type: 'text/javascript' });
+  }
+  return workerBlob;
+}
+
 export async function extractPdfText(
   blob: Blob,
 ): Promise<PdfExtractionResult> {
   const bytes = await readBlobArrayBuffer(blob);
-  const hash = [...new Uint8Array(
-    await crypto.subtle.digest('SHA-256', bytes),
-  )].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const hash = await sha256HexBytes(new Uint8Array(bytes));
 
-  let pdf: PDFDocumentProxy;
+  let task: PDFDocumentLoadingTask | undefined;
+  let workerUrl: string | undefined;
   try {
-    const task = getDocument({
+    // Solo la lectura de respaldo necesita su propia instancia de PDF.js.
+    const { getDocument, GlobalWorkerOptions } = await import('pdfjs-dist/legacy/build/pdf.mjs');
+    if (typeof window !== 'undefined' && typeof Worker !== 'undefined') {
+      const code = await loadPdfWorker();
+      workerUrl = URL.createObjectURL(code);
+      GlobalWorkerOptions.workerSrc = workerUrl;
+    }
+    task = getDocument({
       data: new Uint8Array(bytes),
       useSystemFonts: false,
       useWasm: false,
     });
-    pdf = await task.promise;
+    const result = await extractFromDocument(await task.promise);
+    return { ...result, blobHash: hash };
   } catch (e) {
     const message = e instanceof Error ? e.message : String(e);
     return {
@@ -96,31 +122,10 @@ export async function extractPdfText(
       errorKind: classifyError(message),
       blobHash: hash,
     };
+  } finally {
+    await task?.destroy();
+    if (workerUrl) URL.revokeObjectURL(workerUrl);
   }
-
-  const pages: PdfPageText[] = [];
-  const pageErrors: PdfPageError[] = [];
-  const numPages = pdf.numPages;
-  for (let i = 1; i <= numPages; i++) {
-    try {
-      const page = await pdf.getPage(i);
-      const { items } = await page.getTextContent();
-      const text = pageItemsToText(items);
-      pages.push({ pageNumber: i, text });
-    } catch (e) {
-      pageErrors.push({
-        pageNumber: i,
-        message: e instanceof Error ? e.message : String(e),
-      });
-    }
-  }
-
-  return {
-    pages,
-    totalPages: numPages,
-    ...(pageErrors.length > 0 ? { pageErrors } : {}),
-    blobHash: hash,
-  };
 }
 
 /** Extrae el texto de un documento PDF.js ya abierto por el visor. */

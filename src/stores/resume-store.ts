@@ -237,17 +237,25 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
     });
     if (persistenceEnabled) {
       try {
-        await saveProfile(bundle.profile);
-        await saveVersion(version);
-        const settings = await saveSettings({
-          ...get().settings,
-          lastOpenedProfileId: bundle.profile.id,
-          updatedAt: nowIso(),
+        const settings = await db.transaction('rw', db.profiles, db.resumeVersions, db.settings, async () => {
+          await saveProfile(bundle.profile);
+          await saveVersion(version);
+          return saveSettings({
+            ...get().settings,
+            lastOpenedProfileId: bundle.profile.id,
+            updatedAt: nowIso(),
+          });
         });
         set({ settings, saveStatus: 'saved', saveError: null });
       } catch (error) {
         const message = error instanceof Error ? error.message : 'No se pudo crear el currículum.';
-        set({ saveStatus: 'error', saveError: message });
+        // El almacenamiento falló: conservar el currículum solo en memoria para no perder los datos.
+        set({
+          persistenceEnabled: false,
+          memoryOnlyProfile: true,
+          saveStatus: 'disabled',
+          saveError: message,
+        });
       }
     } else {
       set({ version });
@@ -255,6 +263,7 @@ export const useResumeStore = create<ResumeState>((set, get) => ({
   },
 
   openProfile: async (profileId: string) => {
+    cancelPending();
     const profiles = await getAllProfiles();
     const profile = profiles.find((p) => p.id === profileId);
     if (!profile) return;
